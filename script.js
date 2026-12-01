@@ -40,8 +40,7 @@ const tankCenter      = $('#tank-center');
 const previewPanel    = $('#preview-panel');
 const previewLabel    = $('#preview-label');
 const previewImg      = $('#preview-img');
-const layerDigital    = $('#layer-digital');
-const layerClient     = $('#layer-client');
+const getTankLayer    = (name) => $('#layer-' + name);
 const tankTitle       = $('#tank-title');
 const tankStage       = $('#tank-stage');
 const bgParallax      = $('#bg-parallax');
@@ -53,7 +52,7 @@ const bgPortalGlow    = $('#bg-portal-glow');
 // State
 // -------------------------------------------------------
 let currentView = 'hero';   // 'hero' | 'about' | 'journey' | 'movement' | 'tank'
-let activeLayer = null;     // 'digital' | 'client' | null
+let activeLayer = null;     // 'risse' | 'digital' | 'client' | null
 let isAnimating = false;
 
 // Video playback controller
@@ -76,84 +75,51 @@ function updateSculptureHighlight(viewName) {
     if (boxTail) boxTail.classList.toggle('active', viewName === 'movement');
 }
 
-// Dynamic SVG Connector Lines for About Us
+// Dynamic SVG Connector Lines for About Us (anchors traced from the Figma design)
 function updateAboutConnectorLines() {
     const svg = $('#about-lines-svg');
     const card = $('#about-card-dual');
+    const paneDark = card ? card.querySelector('.card-pane-dark') : null;
     const badgeLimitless = $('#badge-limitless');
     const badgeGrowth = $('#badge-growth');
     const badgeZeal = $('#badge-zeal');
     const frameBottom = $('#about-frame-bottom');
     const boxHead = $('#box-head');
 
-    if (!svg || !card || !badgeLimitless || !badgeGrowth || !badgeZeal || !frameBottom || !boxHead) return;
+    if (!svg || !card || !paneDark || !badgeLimitless || !badgeGrowth || !badgeZeal || !frameBottom || !boxHead) return;
 
     const svgRect = svg.getBoundingClientRect();
     if (svgRect.width === 0 || svgRect.height === 0) return;
 
-    const cardRect = card.getBoundingClientRect();
-    const lRect = badgeLimitless.getBoundingClientRect();
-    const gRect = badgeGrowth.getBoundingClientRect();
-    const zRect = badgeZeal.getBoundingClientRect();
-    const frameRect = frameBottom.getBoundingClientRect();
-    const headRect = boxHead.getBoundingClientRect();
+    const c = card.getBoundingClientRect();
+    const pd = paneDark.getBoundingClientRect();
+    const L = badgeLimitless.getBoundingClientRect();
+    const G = badgeGrowth.getBoundingClientRect();
+    const Z = badgeZeal.getBoundingClientRect();
+    const F = frameBottom.getBoundingClientRect();
+    const H = boxHead.getBoundingClientRect();
 
-    // 1. Line from WHO WE ARE card to Limitless badge
-    const lineCardToLim = $('#line-card-to-limitless');
-    if (lineCardToLim) {
-        lineCardToLim.setAttribute('x1', Math.round(cardRect.right - svgRect.left));
-        lineCardToLim.setAttribute('y1', Math.round((cardRect.bottom - 24) - svgRect.top));
-        lineCardToLim.setAttribute('x2', Math.round(lRect.left - svgRect.left));
-        lineCardToLim.setAttribute('y2', Math.round((lRect.top + lRect.height / 2) - svgRect.top));
-    }
+    const setLine = (id, x1, y1, x2, y2) => {
+        const el = $(id);
+        if (!el) return;
+        el.setAttribute('x1', Math.round(x1 - svgRect.left));
+        el.setAttribute('y1', Math.round(y1 - svgRect.top));
+        el.setAttribute('x2', Math.round(x2 - svgRect.left));
+        el.setAttribute('y2', Math.round(y2 - svgRect.top));
+    };
 
-    // 2. Stepped polyline connecting bottom of Limitless -> Growth -> Zeal
-    const poly = $('#polyline-stepped-badges');
-    if (poly) {
-        const p1x = Math.round(lRect.left - svgRect.left);
-        const p1y = Math.round(lRect.bottom - svgRect.top);
-        const p2x = Math.round(lRect.right - svgRect.left);
-        const p2y = Math.round(lRect.bottom - svgRect.top);
-
-        const p3x = Math.round(gRect.left - svgRect.left);
-        const p3y = Math.round(gRect.bottom - svgRect.top);
-        const p4x = Math.round(gRect.right - svgRect.left);
-        const p4y = Math.round(gRect.bottom - svgRect.top);
-
-        const p5x = Math.round(zRect.left - svgRect.left);
-        const p5y = Math.round(zRect.bottom - svgRect.top);
-        const p6x = Math.round(zRect.right - svgRect.left);
-        const p6y = Math.round(zRect.bottom - svgRect.top);
-
-        poly.setAttribute('points', `${p1x},${p1y} ${p2x},${p2y} ${p2x},${p3y} ${p4x},${p3y} ${p4x},${p5y} ${p6x},${p5y}`);
-    }
-
-    // 3. Line from Limitless to bottom-left corner of ABOUT US head box
-    // Stops right at the outer corner — never penetrates inside the box!
-    const lineToHead = $('#line-limitless-to-head');
-    if (lineToHead) {
-        lineToHead.setAttribute('x1', Math.round((lRect.left + 24) - svgRect.left));
-        lineToHead.setAttribute('y1', Math.round(lRect.top - svgRect.top));
-        lineToHead.setAttribute('x2', Math.round(headRect.left - svgRect.left));
-        lineToHead.setAttribute('y2', Math.round(headRect.bottom - svgRect.top));
-    }
-
-    // 4. Lines connecting badges to runner frame
-    const lineToRunner1 = $('#line-badges-to-runner-1');
-    if (lineToRunner1) {
-        lineToRunner1.setAttribute('x1', Math.round(gRect.right - svgRect.left));
-        lineToRunner1.setAttribute('y1', Math.round((gRect.top + gRect.height / 2) - svgRect.top));
-        lineToRunner1.setAttribute('x2', Math.round(frameRect.left - svgRect.left));
-        lineToRunner1.setAttribute('y2', Math.round((frameRect.top + frameRect.height * 0.35) - svgRect.top));
-    }
-
-    const lineToRunner2 = $('#line-badges-to-runner-2');
-    if (lineToRunner2) {
-        lineToRunner2.setAttribute('x1', Math.round(zRect.right - svgRect.left));
-        lineToRunner2.setAttribute('y1', Math.round((zRect.top + zRect.height / 2) - svgRect.top));
-        lineToRunner2.setAttribute('x2', Math.round(frameRect.left - svgRect.left));
-        lineToRunner2.setAttribute('y2', Math.round((frameRect.bottom - 20) - svgRect.top));
-    }
+    // Card right edge where the two panes meet -> left side of the ABOUT US head box
+    setLine('#about-line-card-head', c.right, pd.bottom, H.left, H.top + H.height * 0.237);
+    // Card bottom-right corner -> Limitless top-left
+    setLine('#about-line-card-limitless', c.right, c.bottom, L.left, L.top);
+    // Limitless right edge -> Growth top edge
+    setLine('#about-line-limitless-growth', L.right, L.top + L.height * 0.35, G.left + G.width * 0.59, G.top);
+    // Growth top edge -> runner frame top-left corner
+    setLine('#about-line-growth-runner', G.left + G.width * 0.92, G.top, F.left, F.top);
+    // Zeal right edge -> runner frame bottom-right corner
+    setLine('#about-line-zeal-runner', Z.right, Z.top + Z.height * 0.35, F.right, F.bottom);
+    // Growth bottom-left -> Zeal bottom-left
+    setLine('#about-line-growth-zeal', G.left, G.bottom, Z.left, Z.bottom);
 }
 
 // Dynamic SVG Connector Lines for Our Journey
@@ -171,38 +137,37 @@ function updateJourneyConnectorLines() {
     const cardRect = card.getBoundingClientRect();
     const bodyRect = boxBody.getBoundingClientRect();
 
-    // Single line from story card upper right to box-body middle-left edge
+    // Figma "Vector 1": from the story card's top edge (59.8% across) to the OUR JOURNEY box's left side (19.4% down)
     const lineStoryToBody = $('#line-story-to-body');
     if (lineStoryToBody) {
-        lineStoryToBody.setAttribute('x1', Math.round(cardRect.right - svgRect.left));
-        lineStoryToBody.setAttribute('y1', Math.round((cardRect.top + 34) - svgRect.top));
+        lineStoryToBody.setAttribute('x1', Math.round(cardRect.left + cardRect.width * 0.598 - svgRect.left));
+        lineStoryToBody.setAttribute('y1', Math.round(cardRect.top - svgRect.top));
         lineStoryToBody.setAttribute('x2', Math.round(bodyRect.left - svgRect.left));
-        lineStoryToBody.setAttribute('y2', Math.round((bodyRect.top + bodyRect.height * 0.42) - svgRect.top));
+        lineStoryToBody.setAttribute('y2', Math.round((bodyRect.top + bodyRect.height * 0.194) - svgRect.top));
     }
 }
 
 // Dynamic SVG Connector Lines for Our Movement
 function updateMovementConnectorLines() {
     const svg = $('#movement-lines-svg');
-    const card = $('#card-services');
-    const dropdown = $('#services-dropdown');
+    const bar = $('#dropdown-trigger');
     const boxTail = $('#box-tail');
 
-    if (!svg || !card || !boxTail) return;
+    if (!svg || !bar || !boxTail) return;
 
     const svgRect = svg.getBoundingClientRect();
     if (svgRect.width === 0 || svgRect.height === 0) return;
 
-    const cardRect = card.getBoundingClientRect();
+    const barRect = bar.getBoundingClientRect();
     const tailRect = boxTail.getBoundingClientRect();
 
-    // Single line from SERVICES card upper right to top-left corner of box-tail
+    // Figma "Vector 1": dropdown bar right edge (45% down) -> OUR MOVEMENT box left side (72.6% down)
     const lineServ = $('#line-services-to-tail');
     if (lineServ) {
-        lineServ.setAttribute('x1', Math.round(cardRect.right - svgRect.left));
-        lineServ.setAttribute('y1', Math.round((cardRect.top + 45) - svgRect.top));
+        lineServ.setAttribute('x1', Math.round(barRect.right + 3 - svgRect.left));
+        lineServ.setAttribute('y1', Math.round((barRect.top + barRect.height * 0.45) - svgRect.top));
         lineServ.setAttribute('x2', Math.round(tailRect.left - svgRect.left));
-        lineServ.setAttribute('y2', Math.round((tailRect.top + 16) - svgRect.top));
+        lineServ.setAttribute('y2', Math.round((tailRect.top + tailRect.height * 0.726) - svgRect.top));
     }
 }
 
@@ -359,11 +324,8 @@ function initHomeScrollParallax() {
     const viewHero        = $('#view-hero');
     const problemSec      = $('#home-problem-section');
     const problemContent  = $('#problem-center-content');
-    const watermarkBrand  = $('#watermark-brand-bg');
     const alliancesBand   = $('#problem-alliances-band');
-    const problemAmbient  = $('.home-problem-ambient');
     const heroText        = $('#hero-text');
-    const scrollCue       = $('#hero-scroll-cue');
     const btnProblemConsultation = $('#btn-problem-consultation');
     const meshPatterns    = $$('.mesh-pattern');
     const bgDeepBase      = $('.bg-deep-base');
@@ -383,12 +345,12 @@ function initHomeScrollParallax() {
             });
         }
 
-        // 2. 3D Logo stays STUCK to Section 1 without fading, moving in sync with the hero
+        // 2. 3D Logo stays STUCK to Section 1, moving in sync with the hero.
+        // Position only: opacity/scale belong to the view transitions (forcing opacity here
+        // made the sculpture reappear when momentum scroll kept running into the Innovation Tank).
         if (sharedSculpture) {
             gsap.set(sharedSculpture, {
                 y: -scrollY - (scrollY * 0.15),
-                opacity: 1,
-                scale: 1,
             });
         }
 
@@ -425,14 +387,6 @@ function initHomeScrollParallax() {
                 x: 0,
                 rotationX: 0,
                 rotationY: 0,
-            });
-        }
-
-        // 6. Watermark subtle scroll drift across the bottom
-        if (watermarkBrand) {
-            gsap.set(watermarkBrand, {
-                x: (progress - 0.5) * 60,
-                y: 0,
             });
         }
     }
@@ -531,19 +485,11 @@ function initHomeScrollParallax() {
 
 
 
-    // 3. Smooth scroll cue trigger
-    if (scrollCue && problemSec) {
-        scrollCue.addEventListener('click', () => {
-            targetScroll = problemSec.offsetTop;
-            triggerLerp();
-        });
-    }
-
     // 4. Connect consultation button in Problem section to the modal
     if (btnProblemConsultation) {
         btnProblemConsultation.addEventListener('click', () => {
             if (window.openConsultationModal) {
-                window.openConsultationModal('Client-Based Solutions');
+                window.openConsultationModal('Custom Digital Solutions');
             }
         });
     }
@@ -571,9 +517,23 @@ function initHomeScrollParallax() {
             clearProps: 'filter',
         });
         if (alliancesBand) gsap.set(alliancesBand, { x: 0, y: 0 });
-        if (problemAmbient) problemAmbient.style.background = 'radial-gradient(ellipse 75% 55% at 50% 40%, rgba(30, 44, 12, 0.45) 0%, rgba(14, 20, 4, 0) 75%)';
         renderParallax(0);
     };
+}
+
+// -------------------------------------------------------
+// Our Journey photo carousel: continuous CSS drift through photos 1-10 (see .journey-carousel-track).
+// Clone the first 3 photos onto the end so the loop wraps without a visible jump.
+// -------------------------------------------------------
+function initJourneyCarousel() {
+    const track = $('#journey-carousel-track');
+    if (!track) return;
+    Array.from(track.children).slice(0, 3).forEach(card => {
+        const clone = card.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+        clone.querySelectorAll('img').forEach(img => { img.alt = ''; });
+        track.appendChild(clone);
+    });
 }
 
 // -------------------------------------------------------
@@ -588,10 +548,15 @@ document.addEventListener('DOMContentLoaded', () => {
     initConsultationModal();
     initHomeScrollParallax();
     initBackgroundDynamic();
+    initJourneyCarousel();
     playAllVideos();
     updateSculptureHighlight(currentView);
     document.addEventListener('click', playAllVideos, { once: true });
     window.addEventListener('resize', updateAllConnectorLines);
+    // Sculpture resizes (CSS transition) when entering Hero/About; redraw lines once it settles
+    $('#hero-emblem-wrapper')?.addEventListener('transitionend', (e) => {
+        if (e.propertyName === 'width') updateAllConnectorLines();
+    });
     setTimeout(updateAllConnectorLines, 100);
     if (currentView === 'about' || $('#view-about')?.classList.contains('active')) {
         runBackstageLoop();
@@ -754,7 +719,7 @@ function navigateToView(targetView, isImmediate = false) {
     }
 
     if (targetView === 'hero') {
-        gsap.set(['#home-problem-section', '#hero-scroll-cue', '#problem-center-content'], {
+        gsap.set(['#home-problem-section', '#problem-center-content'], {
             opacity: 1,
             scale: 1,
             clearProps: 'opacity,scale'
@@ -772,6 +737,7 @@ function navigateToView(targetView, isImmediate = false) {
             toEl.classList.add('active');
             gsap.set(toEl, { visibility: 'visible', opacity: 1, y: 0, filter: 'none', clearProps: 'filter' });
         }
+        document.body.classList.toggle('tank-open', targetView === 'tank');
         if (targetView === 'tank') {
             gsap.set(meshLeft, { xPercent: -105 });
             gsap.set(meshRight, { xPercent: 105 });
@@ -980,7 +946,7 @@ function switchBetweenStandardViews(fromView, toView) {
                 { opacity: 0, x: -35 }, 
                 { opacity: 1, x: 0, duration: 0.55, ease: 'power3.out', onComplete: updateMovementConnectorLines }, 0.28);
         } else if (toView === 'hero') {
-            gsap.set(['#home-problem-section', '#hero-scroll-cue', '#problem-center-content'], {
+            gsap.set(['#home-problem-section', '#problem-center-content'], {
                 opacity: 1,
                 scale: 1,
                 clearProps: 'opacity,scale'
@@ -1058,6 +1024,7 @@ function transitionToTank() {
                 gsap.set(activeViewEl, { visibility: 'hidden' });
             }
             viewTank.classList.add('active');
+            document.body.classList.add('tank-open');   // CSS hard-hides the sculpture while in the tank
             currentView = 'tank';
         },
     });
@@ -1188,6 +1155,7 @@ function leaveTankTo(targetView = 'hero') {
         isAnimating = false;
     }
     isAnimating = true;
+    document.body.classList.remove('tank-open');   // let the sculpture fade back in
 
     // If a layer is open, collapse first, then transition
     if (activeLayer) {
@@ -1212,7 +1180,7 @@ function doLeaveTankTo(targetView) {
             }
             updateSculptureHighlight(targetView);
             if (targetView === 'hero') {
-                gsap.set(['#home-problem-section', '#hero-scroll-cue', '#problem-center-content'], {
+                gsap.set(['#home-problem-section', '#problem-center-content'], {
                     opacity: 1,
                     scale: 1,
                     clearProps: 'opacity,scale'
@@ -1312,7 +1280,6 @@ function doLeaveTankTo(targetView) {
 function initMovementDropdown() {
     const trigger = $('#dropdown-trigger');
     const menu    = $('#dropdown-menu-list');
-    const label   = $('.dropdown-selected-label');
     if (!trigger || !menu) return;
 
     trigger.addEventListener('click', (e) => {
@@ -1321,22 +1288,6 @@ function initMovementDropdown() {
         const isOpen = menu.classList.toggle('open');
         trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         menu.style.display = isOpen ? 'flex' : 'none';
-    });
-
-    $$('.dropdown-item').forEach(item => {
-        item.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const serviceName = item.dataset.service;
-            if (label && serviceName) {
-                label.textContent = serviceName;
-            }
-            $$('.dropdown-item').forEach(i => i.classList.remove('selected'));
-            item.classList.add('selected');
-            menu.classList.remove('open');
-            menu.style.display = 'none';
-            trigger.setAttribute('aria-expanded', 'false');
-        });
     });
 
     document.addEventListener('click', (e) => {
@@ -1351,6 +1302,10 @@ function initMovementDropdown() {
 // -------------------------------------------------------
 // CONSULTATION MODAL CONTROLLER (Full-Page Inquiry Form)
 // -------------------------------------------------------
+// Google Apps Script web-app URL that appends each inquiry to the "Inquiries" Google Sheet.
+// Paste the URL you get when deploying google-apps-script/inquiries.gs (see google-apps-script/README.md).
+const INQUIRY_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxbs2r5LUvbvTiapliO8udk3yNJxKJWXZckmLZ6dh5nssxiAHckIjhBFjp06cUhnwNKgA/exec';
+
 function initConsultationModal() {
     const modal         = $('#consultation-modal');
     const openBtn       = $('#btn-consultation');
@@ -1404,6 +1359,8 @@ function initConsultationModal() {
                 const val = item.getAttribute('data-value');
                 if (valueDisplay) valueDisplay.textContent = val;
                 if (hiddenInput) hiddenInput.value = val;
+                dropdown.classList.remove('is-placeholder');
+                parentRow?.classList.remove('is-invalid');
 
                 optionItems.forEach(opt => opt.classList.remove('selected'));
                 item.classList.add('selected');
@@ -1440,6 +1397,7 @@ function initConsultationModal() {
             return;
         }
         window.isConsultationOpen = true;
+        $('#inquiry-bg-video')?.play().catch(() => {});
 
         // Elements on screen to fade out so ONLY the ambient background is visible
         const pageElements = [
@@ -1448,7 +1406,7 @@ function initConsultationModal() {
         ];
 
         // Ensure child elements inside hero remain fully opaque
-        gsap.set(['#home-problem-section', '#hero-scroll-cue', '#problem-center-content'], {
+        gsap.set(['#home-problem-section', '#problem-center-content'], {
             opacity: 1,
             scale: 1,
             clearProps: 'opacity,scale'
@@ -1483,7 +1441,7 @@ function initConsultationModal() {
 
         // If a specific service was passed, select it in Operations To Improve
         if (service) {
-            const opsSelect = $('#custom-select-operations');
+            const opsSelect = $('#custom-select-topic');
             if (opsSelect) {
                 const targetOpt = Array.from(opsSelect.querySelectorAll('.custom-select-option'))
                     .find(opt => opt.getAttribute('data-value').toLowerCase().includes(service.toLowerCase()));
@@ -1531,6 +1489,7 @@ function initConsultationModal() {
             onComplete: () => {
                 modal.classList.remove('open');
                 modal.setAttribute('aria-hidden', 'true');
+                $('#inquiry-bg-video')?.pause();
                 document.body.classList.remove('inquiry-form-active');
                 document.body.style.overflow = '';
                 closeAllDropdowns();
@@ -1538,19 +1497,22 @@ function initConsultationModal() {
                 isAnimating = false;
 
                 if (isNavigatingToOtherView) {
-                    // Moving to a new page: NEVER restore the previous view
-                    gsap.to('#shared-sculpture', {
-                        opacity: 1,
-                        scale: 1,
-                        duration: 0.35,
-                        ease: 'power2.out',
-                        clearProps: 'filter,opacity,scale'
-                    });
+                    // Moving to a new page: NEVER restore the previous view.
+                    // The sculpture comes back for every page except the Innovation Tank, which has none.
+                    if (targetView !== 'tank') {
+                        gsap.to('#shared-sculpture', {
+                            opacity: 1,
+                            scale: 1,
+                            duration: 0.35,
+                            ease: 'power2.out',
+                            clearProps: 'filter,opacity,scale'
+                        });
+                    }
 
                     if (typeof callback === 'function') callback();
                 } else {
                     // Staying on the current view (e.g. clicking Close button, backdrop, Escape, or current nav link)
-                    gsap.set(['#home-problem-section', '#hero-scroll-cue', '#problem-center-content'], {
+                    gsap.set(['#home-problem-section', '#problem-center-content'], {
                         opacity: 1,
                         scale: 1,
                         clearProps: 'opacity,scale'
@@ -1558,7 +1520,9 @@ function initConsultationModal() {
 
                     const activeViewId = window.currentView || currentView || 'hero';
                     const activeViewEl = $(`#view-${activeViewId}`);
-                    const elementsToRestore = [activeViewEl, '#shared-sculpture'];
+                    const elementsToRestore = activeViewId === 'tank'
+                        ? [activeViewEl]
+                        : [activeViewEl, '#shared-sculpture'];
 
                     gsap.to(elementsToRestore, {
                         opacity: 1,
@@ -1594,8 +1558,60 @@ function initConsultationModal() {
     });
 
     if (form) {
+        // Clear a row's error mark as soon as it is filled in
+        form.addEventListener('input', (e) => e.target.closest('.inquiry-row')?.classList.remove('is-invalid'));
+
         form.addEventListener('submit', (e) => {
             e.preventDefault();
+
+            // Validate required fields (native inputs + the custom "What would you like to discuss?" select)
+            const invalid = [...form.querySelectorAll('.inquiry-input[required]')].filter(el => !el.checkValidity());
+            const topic = $('#form-topic');
+            if (topic && !topic.value) invalid.push(topic);
+            form.querySelectorAll('.inquiry-row.is-invalid').forEach(r => r.classList.remove('is-invalid'));
+            if (invalid.length) {
+                invalid.forEach(el => el.closest('.inquiry-row')?.classList.add('is-invalid'));
+                const first = invalid[0].closest('.inquiry-row');
+                first?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (invalid[0].type !== 'hidden') invalid[0].focus({ preventScroll: true });
+                status.textContent = 'Please complete the highlighted fields.';
+                status.style.color = '#a33a22';
+                status.style.fontWeight = '600';
+                return;
+            }
+
+            // Not connected yet: say so instead of pretending the inquiry was received
+            if (!INQUIRY_ENDPOINT) {
+                console.warn('Inquiry form: INQUIRY_ENDPOINT is empty in script.js — see google-apps-script/README.md');
+                status.textContent = 'Sorry, the inquiry form is not connected yet. Please email us at acamad.technologies@gmail.com.';
+                status.style.color = '#a33a22';
+                status.style.fontWeight = '600';
+                return;
+            }
+
+            const submitBtn = $('#btn-submit-consultation');
+            const payload = new URLSearchParams(new FormData(form));   // every field's `name` becomes a column
+            payload.set('page', location.href);
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'SENDING…';
+            status.textContent = '';
+
+            // Simple (form-encoded) request so the browser needs no CORS preflight; Apps Script's reply is
+            // opaque under no-cors, so a resolved fetch counts as delivered and a network error as failed.
+            fetch(INQUIRY_ENDPOINT, { method: 'POST', mode: 'no-cors', body: payload })
+                .then(onSent)
+                .catch(() => {
+                    status.textContent = 'Something went wrong sending your inquiry. Please try again, or email us at acamad.technologies@gmail.com.';
+                    status.style.color = '#a33a22';
+                    status.style.fontWeight = '600';
+                })
+                .finally(() => {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'SUBMIT INQUIRY';
+                });
+        });
+
+        function onSent() {
             const name = $('#form-name')?.value || 'Client';
             status.textContent = `Thank you, ${name}. Your inquiry has been received. Our team will contact you shortly.`;
             status.style.color = '#202c13';
@@ -1603,9 +1619,129 @@ function initConsultationModal() {
             setTimeout(() => {
                 closeModal();
                 form.reset();
+                // Custom selects are not native: restore their default (selected) option or placeholder
+                customSelects.forEach(d => {
+                    const hidden = d.querySelector('input[type="hidden"]');
+                    const def = d.querySelector('.custom-select-option[data-default]');
+                    d.querySelectorAll('.custom-select-option').forEach(o => o.classList.toggle('selected', o === def));
+                    if (hidden) hidden.value = def ? def.dataset.value : '';
+                    d.querySelector('.custom-select-value').textContent = def ? def.dataset.value : (d.dataset.placeholder || '');
+                    d.classList.toggle('is-placeholder', !def);
+                });
+                status.textContent = '';
             }, 2500);
-        });
+        }
     }
+}
+
+// -------------------------------------------------------
+// TANK LAYOUT: horizontal shift so tank + preview sit centered side by side (sizes measured from CSS)
+// -------------------------------------------------------
+function getTankLayout() {
+    const stageW   = tankStage.offsetWidth;
+    const tankW    = tankCenter.offsetWidth;
+    const gap      = Math.round(Math.min(56, Math.max(32, stageW * 0.04)));
+    // Preview takes its CSS width, but never more than the room beside the tank (no overlap)
+    previewPanel.style.width = '';
+    const previewW = Math.max(240, Math.min(previewPanel.offsetWidth, stageW - tankW - gap));
+    previewPanel.style.width = previewW + 'px';
+    const totalW   = tankW + gap + previewW;
+    const leftEdge = Math.max(0, (stageW - totalW) / 2);
+    const currentLeft = (stageW - tankW) / 2;
+    return { shiftX: leftEdge - currentLeft, right: leftEdge };
+}
+
+// -------------------------------------------------------
+// PREVIEW PANEL: label + an overlapping collage of the item's images (data-imgs="a|b|c").
+// Each card keeps its image's own aspect ratio (no letterboxing); hovering a card brings it to the front.
+// -------------------------------------------------------
+// Card slots per image count: left / top as fractions of the stack width, width as a fraction of it.
+const PREVIEW_STACK_LAYOUTS = {
+    1: [{ l: 0,    t: 0,    w: 1 }],
+    2: [{ l: 0,    t: 0,    w: 0.72 }, { l: 0.28, t: 0.36, w: 0.72 }],
+    3: [{ l: 0.30, t: 0,    w: 0.70 }, { l: 0,    t: 0.26, w: 0.58 }, { l: 0.34, t: 0.52, w: 0.66 }],
+    4: [{ l: 0.25, t: 0,    w: 0.73 }, { l: 0,    t: 0.25, w: 0.51 }, { l: 0.48, t: 0.61, w: 0.52 }, { l: 0.11, t: 0.97, w: 0.71 }],
+};
+const PREVIEW_BOTTOM_MARGIN = 48;   // keep the collage this far above the screen bottom
+
+function getItemImages(item) {
+    return (item.dataset.imgs || item.dataset.img || '').split('|').map(s => s.trim()).filter(Boolean);
+}
+
+function layoutPreviewStack() {
+    const stack = previewImg;
+    const cards = Array.from(stack.querySelectorAll('.preview-card'));
+    if (!cards.length) return;
+    const slots = PREVIEW_STACK_LAYOUTS[Math.min(cards.length, 4)];
+    const aspect = (card) => {
+        const img = card.querySelector('img');
+        return (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 16 / 10;
+    };
+    const fullW = stack.parentElement.clientWidth;
+    const heightFor = (W) => Math.max(...cards.map((c, i) => {
+        const sl = slots[Math.min(i, slots.length - 1)];
+        return sl.t * W + (sl.w * W) / aspect(c);
+    }));
+
+    // Space between the top of the stage and the bottom margin of the screen
+    const stageTop = tankStage.getBoundingClientRect().top;
+    const areaH = window.innerHeight - Math.max(0, stageTop) - PREVIEW_BOTTOM_MARGIN;
+    const labelH = stack.offsetTop;   // label block above the collage
+    const avail = areaH - labelH;
+
+    // Shrink the whole collage if it would run past the bottom margin of the screen
+    let W = fullW;
+    const h = heightFor(W);
+    if (avail > 120 && h > avail) W = Math.max(fullW * 0.6, W * (avail / h));
+
+    const stackH = Math.round(heightFor(W));
+    stack.style.width = W + 'px';
+    stack.style.height = stackH + 'px';
+    cards.forEach((card, i) => {
+        const sl = slots[Math.min(i, slots.length - 1)];
+        card.style.left = Math.round(sl.l * W) + 'px';
+        card.style.top = Math.round(sl.t * W) + 'px';
+        card.style.width = Math.round(sl.w * W) + 'px';
+        card.style.zIndex = String(i + 1);
+    });
+
+    // Center the panel (label + collage) vertically on the tank's (final) height, same rule for every item
+    const tankH = tankTargetH || tankCenter.offsetHeight;
+    previewPanel.style.top = Math.max(0, Math.round((tankH - labelH - stackH) / 2)) + 'px';
+}
+
+// Height the tank will have once only `openSubs` is expanded to `naturalH` (measured before animating)
+let tankTargetH = 0;
+function setTankTargetHeight(naturalH) {
+    const openNow = $$('.layer-sublayers').reduce((sum, s) => sum + s.offsetHeight, 0);
+    tankTargetH = tankCenter.offsetHeight - openNow + naturalH;
+}
+
+// Build the collage for an item (caller handles any fade)
+function setPreviewContent(item) {
+    const label = item.dataset.label || '';
+    const srcs = getItemImages(item).slice(0, 4);
+    previewLabel.textContent = label;
+
+    const stack = previewImg;
+    stack.replaceChildren();
+    stack.classList.toggle('is-single', srcs.length < 2);
+    srcs.forEach((src, i) => {
+        const card = document.createElement('figure');
+        card.className = 'preview-card';
+        card.innerHTML = '<span class="corner corner-tl"></span><span class="corner corner-tr"></span>' +
+                         '<span class="corner corner-bl"></span><span class="corner corner-br"></span>';
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = label + (srcs.length > 1 ? ' (image ' + (i + 1) + ' of ' + srcs.length + ')' : '');
+        img.addEventListener('load', layoutPreviewStack);
+        card.appendChild(img);
+        // Bring a card to the front on hover; restore stacking order on leave
+        card.addEventListener('mouseenter', () => { card.style.zIndex = '20'; });
+        card.addEventListener('mouseleave', () => { card.style.zIndex = String(i + 1); });
+        stack.appendChild(card);
+    });
+    layoutPreviewStack();
 }
 
 // -------------------------------------------------------
@@ -1615,40 +1751,32 @@ function expandLayer(layerName) {
     isAnimating = true;
     activeLayer = layerName;
 
-    const openLayer     = layerName === 'digital' ? layerDigital : layerClient;
-    const otherLayer    = layerName === 'digital' ? layerClient : layerDigital;
+    const openLayer     = getTankLayer(layerName);
     const sublayers     = openLayer.querySelector('.layer-sublayers');
     const arrow         = openLayer.querySelector('.toggle-arrow');
     const sublayerItems = sublayers.querySelectorAll('.sublayer-item');
     const firstItem     = sublayers.querySelector('.sublayer-item');
 
-    // Add zoom class to the active layer
-    openLayer.classList.add('layer-zoomed');
-    otherLayer.classList.remove('layer-zoomed');
+    // Add zoom class to the active layer only
+    $$('.tank-layer').forEach(l => l.classList.toggle('layer-zoomed', l === openLayer));
+    openLayer.querySelector('.layer-toggle')?.setAttribute('aria-expanded', 'true');
 
     // Measure natural height of sublayers
     gsap.set(sublayers, { height: 'auto', opacity: 1 });
     const naturalH = sublayers.offsetHeight;
     gsap.set(sublayers, { height: 0, opacity: 0 });
+    setTankTargetHeight(naturalH);
 
     // Calculate layout shift so tank + preview are symmetrically placed
-    const stageW = tankStage.offsetWidth;
-    const tankW = 520;
-    const previewW = 440;
-    const gap = 50;
-    const totalW = tankW + gap + previewW;
-    const leftEdge = Math.max(0, (stageW - totalW) / 2);
-    const currentLeft = (stageW - tankW) / 2;
-    const shiftX = leftEdge - currentLeft;
+    const { shiftX, right: leftEdge } = getTankLayout();
 
     // Prepare preview data before reveal so there is zero flicker
     $$('.sublayer-item').forEach(s => s.classList.remove('active'));
     if (firstItem) {
         firstItem.classList.add('active');
-        previewLabel.textContent = firstItem.dataset.label;
-        previewImg.src = firstItem.dataset.img;
+        setPreviewContent(firstItem);
     }
-    gsap.set(previewImg, { opacity: 0.95, scale: 1 });
+    gsap.set(previewImg, { opacity: 1, scale: 1 });
     gsap.set(previewLabel, { opacity: 1, y: 0 });
 
     // Position preview panel symmetrically
@@ -1706,10 +1834,12 @@ function collapseLayer(onComplete) {
     if (!activeLayer) { if (onComplete) onComplete(); return; }
     isAnimating = true;
 
-    const openLayer     = activeLayer === 'digital' ? layerDigital : layerClient;
+    const openLayer     = getTankLayer(activeLayer);
     const sublayers     = openLayer.querySelector('.layer-sublayers');
     const arrow         = openLayer.querySelector('.toggle-arrow');
     const sublayerItems = sublayers.querySelectorAll('.sublayer-item');
+
+    openLayer.querySelector('.layer-toggle')?.setAttribute('aria-expanded', 'false');
 
     // Clear active sublayer highlight
     $$('.sublayer-item').forEach(s => s.classList.remove('active'));
@@ -1763,8 +1893,8 @@ function swapLayer(newLayerName) {
     isAnimating = true;
 
     const oldLayerName = activeLayer;
-    const oldLayer     = oldLayerName === 'digital' ? layerDigital : layerClient;
-    const newLayer     = newLayerName === 'digital' ? layerDigital : layerClient;
+    const oldLayer     = getTankLayer(oldLayerName);
+    const newLayer     = getTankLayer(newLayerName);
     const oldSubs      = oldLayer.querySelector('.layer-sublayers');
     const newSubs      = newLayer.querySelector('.layer-sublayers');
     const oldArrow     = oldLayer.querySelector('.toggle-arrow');
@@ -1777,12 +1907,15 @@ function swapLayer(newLayerName) {
     gsap.set(newSubs, { height: 'auto', opacity: 1 });
     const naturalH = newSubs.offsetHeight;
     gsap.set(newSubs, { height: 0, opacity: 0 });
+    setTankTargetHeight(naturalH);
 
     activeLayer = newLayerName;
 
     // Update zoom classes
     newLayer.classList.add('layer-zoomed');
     oldLayer.classList.remove('layer-zoomed');
+    oldLayer.querySelector('.layer-toggle')?.setAttribute('aria-expanded', 'false');
+    newLayer.querySelector('.layer-toggle')?.setAttribute('aria-expanded', 'true');
 
     const tl = gsap.timeline({
         defaults: { ease: 'power2.inOut' },
@@ -1830,8 +1963,7 @@ function swapLayer(newLayerName) {
         $$('.sublayer-item').forEach(s => s.classList.remove('active'));
         if (newFirstItem) {
             newFirstItem.classList.add('active');
-            previewLabel.textContent = newFirstItem.dataset.label;
-            previewImg.src = newFirstItem.dataset.img;
+            setPreviewContent(newFirstItem);
         }
     }, null, 0.35)
 
@@ -1861,7 +1993,7 @@ function swapLayer(newLayerName) {
     .fromTo([previewLabel, previewImg],
         { opacity: 0, y: 8 },
         {
-            opacity: (i, target) => (target === previewImg ? 0.95 : 1),
+            opacity: 1,
             y: 0,
             duration: 0.38,
             ease: 'power2.out',
@@ -1881,9 +2013,6 @@ function switchPreview(sublayerEl) {
     parent.querySelectorAll('.sublayer-item').forEach(s => s.classList.remove('active'));
     sublayerEl.classList.add('active');
 
-    const newLabel = sublayerEl.dataset.label;
-    const newSrc   = sublayerEl.dataset.img;
-
     // Smooth crossfade of image and label together
     gsap.to([previewImg, previewLabel], {
         opacity: 0,
@@ -1891,19 +2020,9 @@ function switchPreview(sublayerEl) {
         duration: 0.2,
         ease: 'power2.in',
         onComplete: () => {
-            previewLabel.textContent = newLabel;
-            previewImg.src = newSrc;
-
-            const reveal = () => {
-                gsap.to(previewImg, { opacity: 0.95, scale: 1, duration: 0.35, ease: 'power2.out' });
-                gsap.to(previewLabel, { opacity: 1, scale: 1, duration: 0.35, ease: 'power2.out' });
-            };
-
-            if (previewImg.complete) {
-                reveal();
-            } else {
-                previewImg.onload = reveal;
-            }
+            setPreviewContent(sublayerEl);
+            gsap.to(previewImg, { opacity: 1, scale: 1, duration: 0.35, ease: 'power2.out' });
+            gsap.to(previewLabel, { opacity: 1, scale: 1, duration: 0.35, ease: 'power2.out' });
         },
     });
 }
@@ -1913,22 +2032,20 @@ function switchPreview(sublayerEl) {
 // -------------------------------------------------------
 window.addEventListener('resize', () => {
     if (activeLayer && !isAnimating) {
-        const stageW = tankStage.offsetWidth;
-        const tankW = 520;
-        const previewW = 440;
-        const gap = 50;
-        const totalW = tankW + gap + previewW;
-        const leftEdge = Math.max(0, (stageW - totalW) / 2);
-        const currentLeft = (stageW - tankW) / 2;
-        const shiftX = leftEdge - currentLeft;
+        const { shiftX, right } = getTankLayout();
         gsap.set(tankCenter, { x: shiftX });
-        gsap.set(previewPanel, { right: Math.max(0, leftEdge) });
+        gsap.set(previewPanel, { right });
+        tankTargetH = tankCenter.offsetHeight;
+        layoutPreviewStack();
     }
 });
 
 // -------------------------------------------------------
 // Dynamic Ambient Tech Particles for Innovation Tank
 // -------------------------------------------------------
+// Ambient canvases redraw at ~30fps instead of every display frame (halves their cost; 60Hz+ adds nothing visible)
+const FRAME_MS = 1000 / 30 - 2;
+
 function initTankParticles() {
     const canvas = $('#tank-particles-canvas');
     if (!canvas) return;
@@ -1959,19 +2076,20 @@ function initTankParticles() {
     }
 
     let time = 0;
-    function animate() {
-        if (window.isConsultationOpen) {
-            requestAnimationFrame(animate);
-            return;
-        }
+    let last = 0;
+    function animate(now) {
+        requestAnimationFrame(animate);
+        if (now - last < FRAME_MS) return;   // ~30fps is plenty for slow drifting dots
+        last = now;
+        if (window.isConsultationOpen) return;
         if (currentView === 'tank') {
             ctx.clearRect(0, 0, width, height);
-            time += 0.02;
+            time += 0.04;   // x2 per frame: drawn at 30fps
 
             for (let i = 0; i < count; i++) {
                 const p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
+                p.x += p.vx * 2;
+                p.y += p.vy * 2;
 
                 // Wrap around edges
                 if (p.x < 0) p.x = width;
@@ -1984,12 +2102,9 @@ function initTankParticles() {
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
                 ctx.fillStyle = `rgba(165, 195, 75, ${alpha})`;
-                ctx.shadowColor = 'rgba(190, 220, 85, 0.35)';
-                ctx.shadowBlur = p.radius * 2.5;
                 ctx.fill();
             }
         }
-        requestAnimationFrame(animate);
     }
     requestAnimationFrame(animate);
 }
@@ -2064,24 +2179,23 @@ function initBackgroundDynamic() {
     const scanSpeed = 0.28; // slow glide
 
     let time = 0;
-    function animate() {
+    let last = 0;
+    function animate(now) {
+        requestAnimationFrame(animate);
+        if (now - last < FRAME_MS) return;   // ~30fps; motion speeds below are per drawn frame
+        last = now;
+
         // Freeze canvas animations when consultation modal is open
-        if (window.isConsultationOpen) {
-            requestAnimationFrame(animate);
-            return;
-        }
+        if (window.isConsultationOpen) return;
 
         // Pause drawing when user is inside the Innovation Tank (which has its own canvas)
-        if (window.currentView === 'tank') {
-            requestAnimationFrame(animate);
-            return;
-        }
+        if (window.currentView === 'tank') return;
 
         ctx.clearRect(0, 0, width, height);
-        time += 1;
+        time += 2;   // x2 per frame: drawn at 30fps
 
         // A. Subtle Telemetry Wave Beam (Faint soft glow, completely blended, no white lines)
-        scanY += scanSpeed;
+        scanY += scanSpeed * 2;
         if (scanY > height + 200) scanY = -200;
         const waveGrad = ctx.createLinearGradient(0, scanY - 120, 0, scanY + 120);
         waveGrad.addColorStop(0, 'rgba(140, 185, 55, 0)');
@@ -2093,8 +2207,8 @@ function initBackgroundDynamic() {
         // B. Render Atmospheric Floating Motes
         for (let i = 0; i < MOTE_COUNT; i++) {
             const m = motes[i];
-            m.y -= m.driftSpeed;
-            m.x += Math.sin(time * m.swaySpeed + m.swayOffset) * m.swayAmp;
+            m.y -= m.driftSpeed * 2;
+            m.x += Math.sin(time * m.swaySpeed + m.swayOffset) * m.swayAmp * 2;
 
             // Seamless boundary wrap around 200vh height
             if (m.y < 0) {
@@ -2108,15 +2222,13 @@ function initBackgroundDynamic() {
             ctx.beginPath();
             ctx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
             ctx.fillStyle = `rgba(${m.hue}, ${alpha})`;
-            ctx.shadowColor = 'rgba(190, 235, 90, 0.25)';
-            ctx.shadowBlur = m.radius * 2;
             ctx.fill();
         }
 
         // C. Render High-Tech Grid Coordinate Nodes & Crosshairs
         for (let i = 0; i < NODE_COUNT; i++) {
             const n = gridNodes[i];
-            n.progress += 1;
+            n.progress += 2;
 
             if (n.progress >= n.duration) {
                 resetGridNode(n);
@@ -2129,8 +2241,6 @@ function initBackgroundDynamic() {
 
             if (cycleAlpha > 0.01) {
                 ctx.save();
-                ctx.shadowColor = 'rgba(190, 235, 90, 0.4)';
-                ctx.shadowBlur = 4;
 
                 // Center micro dot
                 ctx.beginPath();
@@ -2162,8 +2272,6 @@ function initBackgroundDynamic() {
                 ctx.restore();
             }
         }
-
-        requestAnimationFrame(animate);
     }
     requestAnimationFrame(animate);
 }
