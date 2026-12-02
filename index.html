@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" href="Files/Final Logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Roboto+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Boldonse&family=Fira+Sans:wght@200;300;400;500;600;700;800&family=Roboto+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -109,17 +109,11 @@
                         <button class="btn-cta" id="btn-see-building" type="button">SEE WHAT WE'RE BUILDING</button>
                     </div>
                 </div>
-
-                <!-- Subtle Scroll Cue at bottom of Hero -->
-                <div class="hero-scroll-cue" id="hero-scroll-cue">
-                    <span class="cue-label">SCROLL TO EXPLORE</span>
-                    <span class="cue-arrow">&rarr;</span>
-                </div>
             </div>
 
             <!-- 2. Home Problem Solving Section (Revealed on Scroll) -->
             <div class="home-problem-section" id="home-problem-section">
-                <!-- Seamless Dark Phthalo Ambient Atmosphere (No White Light Wave) -->
+                <!-- Silver light-wave band behind the partners & problem statement -->
                 <div class="home-problem-ambient" aria-hidden="true"></div>
 
                 <!-- Center Content: Alliances, Problem Statement & CTA Button -->
@@ -129,7 +123,7 @@
                     <div class="problem-alliances-band" id="problem-alliances-band">
                         <div class="problem-partners-row problem-partners-row--logos-only">
                             <div class="partner-logo-item" title="Animo Labs - Incubator &amp; Research Partner">
-                                <img src="companyassets/animo_labs_transparent.png" alt="Animo Labs" class="partner-img animo-img">
+                                <span class="animo-tile"><img src="companyassets/animo_labs_transparent.png" alt="Animo Labs" class="partner-img animo-img"></span>
                             </div>
                             <div class="partner-logo-item" title="Cytron Technologies - Hardware &amp; IoT Partner">
                                 <img src="companyassets/cytron tech logo.png" alt="Cytron Technologies" class="partner-img cytron-img">
@@ -137,7 +131,7 @@
                         </div>
                     </div>
 
-                    <h2 class="problem-title" id="problem-title">HAVE A PROBLEM THAT <br>NEEDS <span class="problem-title-highlight">SOLVING?</span></h2>
+                    <h2 class="problem-title" id="problem-title">Have a problem that needs solving?</h2>
                     
                     <p class="problem-desc" id="problem-desc">
                         Whether you need to improve an existing system, validate an idea, <br>or explore something new, let's start with the problem.
@@ -153,9 +147,10 @@
 
                 <!-- Bottom Bar: Legacy Statement, Grand Watermark, & Social Links -->
                 <div class="problem-bottom-bar" id="problem-bottom-bar">
-                    <!-- Grand Legacy Lockup matching reference image -->
-                    <div class="footer-legacy-lockup" id="footer-legacy-lockup">
-                        <div class="watermark-brand-logo watermark-brand-bg" id="watermark-brand-bg" aria-hidden="true" role="img" aria-label="Acamad - Where Legacy Starts with Vision"></div>
+                    <!-- Legacy lockup: cropped logotype with tagline overlay -->
+                    <div class="footer-legacy-lockup" id="footer-legacy-lockup" role="img" aria-label="Acamad - Where Legacy Starts with Vision">
+                        <div class="footer-logotype" aria-hidden="true"></div>
+                        <div class="footer-tagline" aria-hidden="true"></div>
                     </div>
 
                     <div class="social-links-col">
@@ -168,7 +163,7 @@
                             <span class="social-arrow">&#8599;</span>
                         </a>
                         <a href="mailto:acamad.technologies@gmail.com" class="social-link-item gmail-link" id="footer-gmail-btn" title="Send email to acamad.technologies@gmail.com">
-                            <span>GMAIL</span>
+                            <span>EMAIL</span>
                             <span class="social-arrow">&#8599;</span>
                         </a>
                     </div>
@@ -182,15 +177,12 @@
         <div class="view-container about-grid">
             <!-- Dynamic SVG Connector Lines across about-grid -->
             <svg class="about-lines-svg" id="about-lines-svg" preserveAspectRatio="none">
-                <!-- Line from WHO WE ARE card to Limitless -->
-                <line id="line-card-to-limitless" stroke="#ffffff" stroke-width="1.8" />
-                <!-- Stepped lines connecting Limitless -> Growth -> Zeal -->
-                <polyline id="polyline-stepped-badges" fill="none" stroke="#ffffff" stroke-width="1.8" />
-                <!-- Rise up to bottom frame -->
-                <line id="line-badges-to-runner-1" stroke="#ffffff" stroke-width="1.8" />
-                <line id="line-badges-to-runner-2" stroke="#ffffff" stroke-width="1.8" />
-                <!-- Line to top head highlight (stops cleanly at outer corner) -->
-                <line id="line-limitless-to-head" stroke="#ffffff" stroke-width="1.8" />
+                <line id="about-line-card-head" />      <!-- card (pane split) -> ABOUT US head box -->
+                <line id="about-line-card-limitless" /> <!-- card bottom-right -> Limitless -->
+                <line id="about-line-limitless-growth" /><!-- Limitless -> Growth -->
+                <line id="about-line-growth-runner" />  <!-- Growth -> runner frame top-left -->
+                <line id="about-line-zeal-runner" />    <!-- Zeal -> runner frame bottom-right -->
+                <line id="about-line-growth-zeal" />    <!-- Growth bottom-left -> Zeal bottom-left -->
             </svg>
 
             <!-- Left Side: Card & Message -->
@@ -249,133 +241,97 @@
             <!-- Main Content Area: Seamless Story Card + Right Viewport -->
             <div class="journey-main-row">
                 <div class="journey-left-col">
-                    <!-- Top Photo Gallery Carousel (Confined strictly to Story Box width, exactly 3 images visible, right-to-left) -->
+                    <!-- Photo carousel: 3 visible, steps one photo at a time through 1-10 (clones for looping are added by script.js) -->
                     <div class="journey-carousel-viewport" id="journey-carousel-viewport">
                         <div class="journey-carousel-track" id="journey-carousel-track">
-                            <!-- Group 1 -->
-                            <div class="carousel-group">
-                                <div class="gallery-photo-card" data-idx="1">
-                                    <span class="photo-corner photo-corner-tl"></span>
-                                    <span class="photo-corner photo-corner-tr"></span>
-                                    <span class="photo-corner photo-corner-bl"></span>
-                                    <span class="photo-corner photo-corner-br"></span>
-                                    <div class="photo-img-wrap">
-                                        <img src="companyassets/pictures/robotics2.jpeg" alt="De La Salle Santiago Zobel First Lego League Champions">
-                                    </div>
-                                    <div class="photo-card-tag">01 // FLL ROBOTICS CHAMPIONS</div>
-                                </div>
-                                <div class="gallery-photo-card" data-idx="2">
-                                    <span class="photo-corner photo-corner-tl"></span>
-                                    <span class="photo-corner photo-corner-tr"></span>
-                                    <span class="photo-corner photo-corner-bl"></span>
-                                    <span class="photo-corner photo-corner-br"></span>
-                                    <div class="photo-img-wrap">
-                                        <img src="companyassets/pictures/robotics4.jpeg" alt="DLSU Innovation &amp; Research Recognition Award">
-                                    </div>
-                                    <div class="photo-card-tag">02 // DLSU INNOVATION AWARDS</div>
-                                </div>
-                                <div class="gallery-photo-card" data-idx="3">
-                                    <span class="photo-corner photo-corner-tl"></span>
-                                    <span class="photo-corner photo-corner-tr"></span>
-                                    <span class="photo-corner photo-corner-bl"></span>
-                                    <span class="photo-corner photo-corner-br"></span>
-                                    <div class="photo-img-wrap">
-                                        <img src="companyassets/pictures/org1.jpeg" alt="ACAMAD Hardware Showcase Booth with Cytron Technologies">
-                                    </div>
-                                    <div class="photo-card-tag">03 // ACAMAD × CYTRON BOOTH</div>
-                                </div>
-                                <div class="gallery-photo-card" data-idx="4">
-                                    <span class="photo-corner photo-corner-tl"></span>
-                                    <span class="photo-corner photo-corner-tr"></span>
-                                    <span class="photo-corner photo-corner-bl"></span>
-                                    <span class="photo-corner photo-corner-br"></span>
-                                    <div class="photo-img-wrap">
-                                        <img src="companyassets/pictures/473741833_608605645445207_4511663562014796716_n.jpg" alt="Autonomous Mobile Robot Hardware Prototype">
-                                    </div>
-                                    <div class="photo-card-tag">04 // AMR PROTOTYPE LAB</div>
-                                </div>
-                                <div class="gallery-photo-card" data-idx="5">
-                                    <span class="photo-corner photo-corner-tl"></span>
-                                    <span class="photo-corner photo-corner-tr"></span>
-                                    <span class="photo-corner photo-corner-bl"></span>
-                                    <span class="photo-corner photo-corner-br"></span>
-                                    <div class="photo-img-wrap">
-                                        <img src="companyassets/pictures/cur1.jpeg" alt="DLSMHSI Robosports Tournament Champions">
-                                    </div>
-                                    <div class="photo-card-tag">05 // ROBOSPORTS TOURNAMENT</div>
-                                </div>
-                                <div class="gallery-photo-card" data-idx="6">
-                                    <span class="photo-corner photo-corner-tl"></span>
-                                    <span class="photo-corner photo-corner-tr"></span>
-                                    <span class="photo-corner photo-corner-bl"></span>
-                                    <span class="photo-corner photo-corner-br"></span>
-                                    <div class="photo-img-wrap">
-                                        <img src="companyassets/pictures/robotics5.jpeg" alt="Biomedical Technology Stage Presentation">
-                                    </div>
-                                    <div class="photo-card-tag">06 // BIOMEDICAL TECH STAGE</div>
+                            <div class="gallery-photo-card" data-idx="1">
+                                <span class="photo-corner photo-corner-tl"></span>
+                                <span class="photo-corner photo-corner-tr"></span>
+                                <span class="photo-corner photo-corner-bl"></span>
+                                <span class="photo-corner photo-corner-br"></span>
+                                <div class="photo-img-wrap">
+                                    <img src="companyassets/journey/1.jpg" alt="Team members holding a Technical award at a robotics competition" loading="lazy">
                                 </div>
                             </div>
-                            <!-- Group 2 (Continuous seamless clone) -->
-                            <div class="carousel-group" aria-hidden="true">
-                                <div class="gallery-photo-card" data-idx="1">
-                                    <span class="photo-corner photo-corner-tl"></span>
-                                    <span class="photo-corner photo-corner-tr"></span>
-                                    <span class="photo-corner photo-corner-bl"></span>
-                                    <span class="photo-corner photo-corner-br"></span>
-                                    <div class="photo-img-wrap">
-                                        <img src="companyassets/pictures/robotics2.jpeg" alt="De La Salle Santiago Zobel First Lego League Champions">
-                                    </div>
-                                    <div class="photo-card-tag">01 // FLL ROBOTICS CHAMPIONS</div>
+                            <div class="gallery-photo-card" data-idx="2">
+                                <span class="photo-corner photo-corner-tl"></span>
+                                <span class="photo-corner photo-corner-tr"></span>
+                                <span class="photo-corner photo-corner-bl"></span>
+                                <span class="photo-corner photo-corner-br"></span>
+                                <div class="photo-img-wrap">
+                                    <img src="companyassets/journey/2.jpg" alt="FIRST LEGO League Philippines 2019 team with their school banner" loading="lazy">
                                 </div>
-                                <div class="gallery-photo-card" data-idx="2">
-                                    <span class="photo-corner photo-corner-tl"></span>
-                                    <span class="photo-corner photo-corner-tr"></span>
-                                    <span class="photo-corner photo-corner-bl"></span>
-                                    <span class="photo-corner photo-corner-br"></span>
-                                    <div class="photo-img-wrap">
-                                        <img src="companyassets/pictures/robotics4.jpeg" alt="DLSU Innovation &amp; Research Recognition Award">
-                                    </div>
-                                    <div class="photo-card-tag">02 // DLSU INNOVATION AWARDS</div>
+                            </div>
+                            <div class="gallery-photo-card" data-idx="3">
+                                <span class="photo-corner photo-corner-tl"></span>
+                                <span class="photo-corner photo-corner-tr"></span>
+                                <span class="photo-corner photo-corner-bl"></span>
+                                <span class="photo-corner photo-corner-br"></span>
+                                <div class="photo-img-wrap">
+                                    <img src="companyassets/journey/3.jpg" alt="DIPO &amp; DITO Annual Recognition and Thanksgiving 2024 at DLSU Manila" loading="lazy">
                                 </div>
-                                <div class="gallery-photo-card" data-idx="3">
-                                    <span class="photo-corner photo-corner-tl"></span>
-                                    <span class="photo-corner photo-corner-tr"></span>
-                                    <span class="photo-corner photo-corner-bl"></span>
-                                    <span class="photo-corner photo-corner-br"></span>
-                                    <div class="photo-img-wrap">
-                                        <img src="companyassets/pictures/org1.jpeg" alt="ACAMAD Hardware Showcase Booth with Cytron Technologies">
-                                    </div>
-                                    <div class="photo-card-tag">03 // ACAMAD × CYTRON BOOTH</div>
+                            </div>
+                            <div class="gallery-photo-card" data-idx="4">
+                                <span class="photo-corner photo-corner-tl"></span>
+                                <span class="photo-corner photo-corner-tr"></span>
+                                <span class="photo-corner photo-corner-bl"></span>
+                                <span class="photo-corner photo-corner-br"></span>
+                                <div class="photo-img-wrap">
+                                    <img src="companyassets/journey/4.jpg" alt="The ACAMAD team at their exhibit booth" loading="lazy">
                                 </div>
-                                <div class="gallery-photo-card" data-idx="4">
-                                    <span class="photo-corner photo-corner-tl"></span>
-                                    <span class="photo-corner photo-corner-tr"></span>
-                                    <span class="photo-corner photo-corner-bl"></span>
-                                    <span class="photo-corner photo-corner-br"></span>
-                                    <div class="photo-img-wrap">
-                                        <img src="companyassets/pictures/473741833_608605645445207_4511663562014796716_n.jpg" alt="Autonomous Mobile Robot Hardware Prototype">
-                                    </div>
-                                    <div class="photo-card-tag">04 // AMR PROTOTYPE LAB</div>
+                            </div>
+                            <div class="gallery-photo-card" data-idx="5">
+                                <span class="photo-corner photo-corner-tl"></span>
+                                <span class="photo-corner photo-corner-tr"></span>
+                                <span class="photo-corner photo-corner-bl"></span>
+                                <span class="photo-corner photo-corner-br"></span>
+                                <div class="photo-img-wrap">
+                                    <img src="companyassets/journey/5.jpg" alt="Robotics team with their school banner and trophy" loading="lazy">
                                 </div>
-                                <div class="gallery-photo-card" data-idx="5">
-                                    <span class="photo-corner photo-corner-tl"></span>
-                                    <span class="photo-corner photo-corner-tr"></span>
-                                    <span class="photo-corner photo-corner-bl"></span>
-                                    <span class="photo-corner photo-corner-br"></span>
-                                    <div class="photo-img-wrap">
-                                        <img src="companyassets/pictures/cur1.jpeg" alt="DLSMHSI Robosports Tournament Champions">
-                                    </div>
-                                    <div class="photo-card-tag">05 // ROBOSPORTS TOURNAMENT</div>
+                            </div>
+                            <div class="gallery-photo-card" data-idx="6">
+                                <span class="photo-corner photo-corner-tl"></span>
+                                <span class="photo-corner photo-corner-tr"></span>
+                                <span class="photo-corner photo-corner-bl"></span>
+                                <span class="photo-corner photo-corner-br"></span>
+                                <div class="photo-img-wrap">
+                                    <img src="companyassets/journey/6.jpg" alt="Stage presentation of a wearable sleeve for cardiovascular risk assessment" loading="lazy">
                                 </div>
-                                <div class="gallery-photo-card" data-idx="6">
-                                    <span class="photo-corner photo-corner-tl"></span>
-                                    <span class="photo-corner photo-corner-tr"></span>
-                                    <span class="photo-corner photo-corner-bl"></span>
-                                    <span class="photo-corner photo-corner-br"></span>
-                                    <div class="photo-img-wrap">
-                                        <img src="companyassets/pictures/robotics5.jpeg" alt="Biomedical Technology Stage Presentation">
-                                    </div>
-                                    <div class="photo-card-tag">06 // BIOMEDICAL TECH STAGE</div>
+                            </div>
+                            <div class="gallery-photo-card" data-idx="7">
+                                <span class="photo-corner photo-corner-tl"></span>
+                                <span class="photo-corner photo-corner-tr"></span>
+                                <span class="photo-corner photo-corner-bl"></span>
+                                <span class="photo-corner photo-corner-br"></span>
+                                <div class="photo-img-wrap">
+                                    <img src="companyassets/journey/7.jpg" alt="Project Pandora presentation at a DOST event" loading="lazy">
+                                </div>
+                            </div>
+                            <div class="gallery-photo-card" data-idx="8">
+                                <span class="photo-corner photo-corner-tl"></span>
+                                <span class="photo-corner photo-corner-tr"></span>
+                                <span class="photo-corner photo-corner-bl"></span>
+                                <span class="photo-corner photo-corner-br"></span>
+                                <div class="photo-img-wrap">
+                                    <img src="companyassets/journey/8.jpg" alt="DLSMHSI Robosports Tournament awardees" loading="lazy">
+                                </div>
+                            </div>
+                            <div class="gallery-photo-card" data-idx="9">
+                                <span class="photo-corner photo-corner-tl"></span>
+                                <span class="photo-corner photo-corner-tr"></span>
+                                <span class="photo-corner photo-corner-bl"></span>
+                                <span class="photo-corner photo-corner-br"></span>
+                                <div class="photo-img-wrap">
+                                    <img src="companyassets/journey/9.jpg" alt="Agri-Boost Camp Top 10 startup finalists" loading="lazy">
+                                </div>
+                            </div>
+                            <div class="gallery-photo-card" data-idx="10">
+                                <span class="photo-corner photo-corner-tl"></span>
+                                <span class="photo-corner photo-corner-tr"></span>
+                                <span class="photo-corner photo-corner-bl"></span>
+                                <span class="photo-corner photo-corner-br"></span>
+                                <div class="photo-img-wrap">
+                                    <img src="companyassets/journey/10.jpg" alt="Hult Prize at DLSU 2023 OnCampus Program: 2nd runner-up Team Incognito" loading="lazy">
                                 </div>
                             </div>
                         </div>
@@ -384,10 +340,10 @@
                     <h2 class="section-title">THE ACAMAD STORY</h2>
                     <div class="card-seamless-story" id="card-story">
                         <ul class="story-list">
-                            <li>10+ Years &mdash; Robotics &amp; Innovation Experience</li>
+                            <li>10+ Years - Robotics &amp; Innovation Experience</li>
                             <li>Recognized locally and internationally in Innovation and Business</li>
                             <li>Startup incubatee of DLSU Animo Labs since 2022</li>
-                            <li>5 years of collaborations with diverse industry partners</li>
+                            <li>5 years of collaborations with different organizations</li>
                         </ul>
                     </div>
                 </div>
@@ -403,8 +359,8 @@
         <div class="view-container movement-layout">
             <!-- Dynamic SVG Connector Line across movement-layout (Single line as requested) -->
             <svg class="movement-lines-svg" id="movement-lines-svg" preserveAspectRatio="none">
-                <!-- Single line from SERVICES card to box-tail -->
-                <line id="line-services-to-tail" stroke="#ffffff" stroke-width="1.8" />
+                <!-- From the dropdown bar's right edge to the OUR MOVEMENT box -->
+                <line id="line-services-to-tail" />
             </svg>
 
             <div class="movement-left-col">
@@ -425,28 +381,13 @@
                                 <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor"><polygon points="0,0 12,0 6,8"/></svg>
                             </span>
                         </button>
-                        <div class="dropdown-menu-list" id="dropdown-menu-list">
-                            <button type="button" class="dropdown-item" data-service="Business Processes Optimization">
-                                <strong>Business Processes Optimization</strong>
-                                <span>Workflow streamlining, ERP integrations, and enterprise efficiency</span>
-                            </button>
-                            <button type="button" class="dropdown-item" data-service="Data & Information Management">
-                                <strong>Data &amp; Information Management</strong>
-                                <span>Centralized dashboards, reporting pipelines, and data systems</span>
-                            </button>
-                            <button type="button" class="dropdown-item" data-service="Automation">
-                                <strong>Automation</strong>
-                                <span>System automation, hardware-software triggers, and robotic workflows</span>
-                            </button>
-                            <button type="button" class="dropdown-item" data-service="Research & Development">
-                                <strong>Research &amp; Development</strong>
-                                <span>Deep tech exploration, sensor systems, and prototype engineering</span>
-                            </button>
-                            <button type="button" class="dropdown-item" data-service="Customer Experience">
-                                <strong>Customer Experience</strong>
-                                <span>Interactive portals, customer tools, and modern interfaces</span>
-                            </button>
-                        </div>
+                        <ul class="dropdown-menu-list" id="dropdown-menu-list">
+                            <li class="dropdown-item">Business Processes Optimization</li>
+                            <li class="dropdown-item">Data &amp; Information Management</li>
+                            <li class="dropdown-item">Automation</li>
+                            <li class="dropdown-item">Research &amp; Development</li>
+                            <li class="dropdown-item">Customer Experience</li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -539,71 +480,81 @@
         </div>
 
         <div class="tank-view-inner">
-            <h2 class="tank-title" id="tank-title">IN OUR &ldquo;INNOVATION TANK&rdquo;</h2>
+            <h2 class="tank-title" id="tank-title">In Our Innovation Tank</h2>
 
             <div class="tank-stage" id="tank-stage">
 
-                <!-- Tank container (Original Design) -->
+                <!-- Tank container: stacked layers (Risse, Digital Systems, Client Solution) -->
                 <div class="tank-center" id="tank-center">
 
-                    <!-- Top 3D Wireframe Perspective Frame (Roof of the tank system) -->
-                    <div class="tank-roof-frame">
+                    <div class="tank-roof-frame" aria-hidden="true">
                         <svg class="roof-svg" viewBox="0 0 520 68" preserveAspectRatio="none">
-                            <polygon points="45,3 475,3 518,65 2,65" fill="none" stroke="#ffffff" stroke-width="1.5"/>
-                            <line x1="45" y1="3" x2="2" y2="65" stroke="#ffffff" stroke-width="1.5"/>
-                            <line x1="475" y1="3" x2="518" y2="65" stroke="#ffffff" stroke-width="1.5"/>
+                            <polygon points="45,3 475,3 518,65 2,65" fill="none" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
                         </svg>
                     </div>
-
-                    <!-- Layer: Digital Systems -->
-                    <div class="tank-layer" id="layer-digital" data-layer="digital">
-                        <button class="layer-toggle" data-target="digital" type="button">
-                            <span class="toggle-label">DIGITAL SYSTEMS</span>
+                    <div class="tank-layer" id="layer-risse" data-layer="risse">
+                        <button class="layer-toggle" data-target="risse" type="button" aria-expanded="false" aria-controls="sub-risse">
+                            <span class="toggle-label">Risse</span>
                             <span class="toggle-arrow">
-                                <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor"><polygon points="0,0 12,0 6,8"/></svg>
+                                <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" aria-hidden="true"><polygon points="0,0 12,0 6,8"/></svg>
                             </span>
                         </button>
-                        <div class="layer-sublayers" id="sub-digital">
-                            <a href="#" class="sublayer-item" data-label="CUSTOMIZABLE QUOTATION GENERATOR - CRM" data-img="assets/crm-dashboard.jpg">
-                                <span>Track Your Sales Pipeline</span>
-                                <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 9H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 5L14 9L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </a>
-                            <a href="#" class="sublayer-item" data-label="E-COMMERCE PLATFORM" data-img="assets/ecommerce-dashboard.jpg">
-                                <span>Launch Your Online Store</span>
-                                <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 9H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 5L14 9L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </a>
-                            <a href="#" class="sublayer-item" data-label="INVENTORY & STORE REPORTS" data-img="assets/inventory-dashboard.jpg">
-                                <span>Centralize Inventory and Store Reports</span>
-                                <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 9H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 5L14 9L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <div class="layer-sublayers" id="sub-risse">
+                            <a href="#" class="sublayer-item" data-label="RISSE - INTERACTIVE LEARNING MANAGMENT SYSTEM" data-imgs="companyassets/innovation/risse-1.jpg|companyassets/innovation/risse-2.jpg|companyassets/innovation/risse-3.jpg">
+                                <span>Interactive Learning Platform</span>
+                                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 9H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 5L14 9L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </a>
                         </div>
                     </div>
 
-                    <!-- Top 3D Wireframe Perspective Frame (Roof for Client Solution) -->
-                    <div class="tank-roof-frame">
+                    <div class="tank-roof-frame" aria-hidden="true">
                         <svg class="roof-svg" viewBox="0 0 520 68" preserveAspectRatio="none">
-                            <polygon points="45,3 475,3 518,65 2,65" fill="none" stroke="#ffffff" stroke-width="1.5"/>
-                            <line x1="45" y1="3" x2="2" y2="65" stroke="#ffffff" stroke-width="1.5"/>
-                            <line x1="475" y1="3" x2="518" y2="65" stroke="#ffffff" stroke-width="1.5"/>
+                            <polygon points="45,3 475,3 518,65 2,65" fill="none" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
                         </svg>
                     </div>
-
-                    <!-- Layer: Client Solution (with matching trapezoid roof on top) -->
-                    <div class="tank-layer" id="layer-client" data-layer="client">
-                        <button class="layer-toggle" data-target="client" type="button">
-                            <span class="toggle-label">CLIENT SOLUTION</span>
+                    <div class="tank-layer" id="layer-digital" data-layer="digital">
+                        <button class="layer-toggle" data-target="digital" type="button" aria-expanded="false" aria-controls="sub-digital">
+                            <span class="toggle-label">Digital Systems</span>
                             <span class="toggle-arrow">
-                                <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor"><polygon points="0,0 12,0 6,8"/></svg>
+                                <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" aria-hidden="true"><polygon points="0,0 12,0 6,8"/></svg>
+                            </span>
+                        </button>
+                        <div class="layer-sublayers" id="sub-digital">
+                            <a href="#" class="sublayer-item" data-label="CUSTOMIZABLE QUOTATION GENERATOR - CRM" data-imgs="companyassets/innovation/sales-pipeline.jpg">
+                                <span>Track Your Sales Pipeline</span>
+                                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 9H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 5L14 9L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </a>
+                            <a href="#" class="sublayer-item" data-label="E-COMMERCE PLATFORM" data-imgs="companyassets/innovation/online-store.jpg">
+                                <span>Launch Your Online Store</span>
+                                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 9H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 5L14 9L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </a>
+                            <a href="#" class="sublayer-item" data-label="INVENTORY &amp; STORE REPORTS - BACK OFFICE" data-imgs="companyassets/innovation/backoffice.jpg">
+                                <span>Centralize Inventory and Store Reports</span>
+                                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 9H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 5L14 9L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="tank-roof-frame" aria-hidden="true">
+                        <svg class="roof-svg" viewBox="0 0 520 68" preserveAspectRatio="none">
+                            <polygon points="45,3 475,3 518,65 2,65" fill="none" stroke="#ffffff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                        </svg>
+                    </div>
+                    <div class="tank-layer" id="layer-client" data-layer="client">
+                        <button class="layer-toggle" data-target="client" type="button" aria-expanded="false" aria-controls="sub-client">
+                            <span class="toggle-label">Client Solution</span>
+                            <span class="toggle-arrow">
+                                <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" aria-hidden="true"><polygon points="0,0 12,0 6,8"/></svg>
                             </span>
                         </button>
                         <div class="layer-sublayers" id="sub-client">
-                            <a href="#" class="sublayer-item" data-label="ROBOTICS & INNOVATION TRAINING" data-img="assets/crm-dashboard.jpg">
-                                <span>Robotics & Innovation Training</span>
-                                <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 9H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 5L14 9L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <a href="#" class="sublayer-item" data-label="ROBOTICS &amp; INNOVATION TRAINING" data-imgs="companyassets/innovation/robotics-training-1.jpg|companyassets/innovation/robotics-training-2.jpg">
+                                <span>Robotics &amp; Innovation Training</span>
+                                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 9H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 5L14 9L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </a>
-                            <a href="#" class="sublayer-item" data-label="CUSTOM ROBOTICS KIT" data-img="assets/ecommerce-dashboard.jpg">
+                            <a href="#" class="sublayer-item" data-label="CUSTOM ROBOTICS KIT" data-imgs="companyassets/innovation/robotics-kit-1.jpg|companyassets/innovation/robotics-kit-2.jpg">
                                 <span>Custom Robotics Kit</span>
-                                <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 9H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 5L14 9L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 9H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 5L14 9L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </a>
                         </div>
                     </div>
@@ -613,13 +564,8 @@
                 <!-- Preview panel (right side, hidden until a layer opens) -->
                 <div class="preview-panel" id="preview-panel">
                     <p class="preview-label" id="preview-label">CUSTOMIZABLE QUOTATION GENERATOR - CRM</p>
-                    <div class="preview-frame">
-                        <span class="corner corner-tl"></span>
-                        <span class="corner corner-tr"></span>
-                        <span class="corner corner-bl"></span>
-                        <span class="corner corner-br"></span>
-                        <img id="preview-img" class="preview-img" src="assets/crm-dashboard.jpg" alt="Preview">
-                    </div>
+                    <!-- Image collage: cards are built and positioned by script.js (setPreviewContent) -->
+                    <div class="preview-stack" id="preview-img" role="group" aria-label="Preview images"></div>
                 </div>
             </div>
 
@@ -633,7 +579,9 @@
 
     <!-- ===== CONSULTATION FULL-PAGE INQUIRY FORM ===== -->
     <div class="consultation-fullpage" id="consultation-modal" aria-hidden="true">
-        <div class="consultation-fullpage-backdrop" id="modal-backdrop"></div>
+        <div class="consultation-fullpage-backdrop" id="modal-backdrop">
+            <video class="inquiry-bg-video" id="inquiry-bg-video" src="companyassets/innovation/BG.mp4" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
         <!-- TV Scanline Crawl Bar (Mimics TV screen horizontal beam crawling up) -->
         <div class="tv-scan-bar" aria-hidden="true"></div>
         <div class="consultation-fullpage-inner">
@@ -650,196 +598,151 @@
                     </p>
                 </div>
 
-                <!-- Right: Form -->
+                <!-- Right: Form (scrolls inside its column) -->
                 <div class="inquiry-right">
-                    <form class="inquiry-form" id="consultation-form">
-                        <!-- Client's Information -->
-                        <div class="inquiry-section-header">Client's Information</div>
+                    <form class="inquiry-form" id="consultation-form" novalidate>
+                        <div class="inquiry-section-header">Contact Information</div>
                         <div class="inquiry-table">
                             <div class="inquiry-row">
-                                <label class="inquiry-label" for="form-name">Point Person's Name:</label>
+                                <label class="inquiry-label" for="form-name">Full Name:</label>
                                 <div class="inquiry-cell">
-                                    <input type="text" id="form-name" class="inquiry-input" placeholder="Juan Dela Cruz" required>
+                                    <input type="text" id="form-name" name="name" class="inquiry-input" placeholder="Juan Dela Cruz" required autocomplete="name">
                                 </div>
                             </div>
                             <div class="inquiry-row">
-                                <label class="inquiry-label">Position:</label>
+                                <label class="inquiry-label" for="form-email">Email Address:</label>
                                 <div class="inquiry-cell">
-                                    <div class="custom-select" id="custom-select-position" data-name="position">
+                                    <input type="email" id="form-email" name="email" class="inquiry-input" placeholder="juan@company.com" required autocomplete="email">
+                                </div>
+                            </div>
+                            <div class="inquiry-row">
+                                <label class="inquiry-label" for="form-phone">Contact Number:</label>
+                                <div class="inquiry-cell">
+                                    <input type="tel" id="form-phone" name="phone" class="inquiry-input" placeholder="+63 912 345 6789" required autocomplete="tel">
+                                </div>
+                            </div>
+                            <div class="inquiry-row">
+                                <label class="inquiry-label" for="form-company">Organization / Company <span class="inquiry-optional">(optional)</span></label>
+                                <div class="inquiry-cell">
+                                    <input type="text" id="form-company" name="company" class="inquiry-input" placeholder="Company name" autocomplete="organization">
+                                </div>
+                            </div>
+                            <div class="inquiry-row">
+                                <label class="inquiry-label" for="form-position">Position / Role <span class="inquiry-optional">(optional)</span></label>
+                                <div class="inquiry-cell">
+                                    <input type="text" id="form-position" name="position" class="inquiry-input" placeholder="e.g. Operations Manager" autocomplete="organization-title">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="inquiry-section-header">Consultation Details</div>
+                        <div class="inquiry-table">
+                            <div class="inquiry-row">
+                                <label class="inquiry-label">What would you like to discuss?</label>
+                                <div class="inquiry-cell">
+                                    <div class="custom-select is-placeholder" id="custom-select-topic" data-name="topic" data-placeholder="Select a topic">
                                         <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
-                                            <span class="custom-select-value">Manager</span>
+                                            <span class="custom-select-value">Select a topic</span>
                                             <span class="custom-select-arrow"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                                         </button>
                                         <div class="custom-select-options" role="listbox">
-                                            <div class="custom-select-option selected" data-value="Manager" role="option">Manager</div>
-                                            <div class="custom-select-option" data-value="Director" role="option">Director</div>
-                                            <div class="custom-select-option" data-value="CEO / Founder" role="option">CEO / Founder</div>
-                                            <div class="custom-select-option" data-value="CTO / Technical Lead" role="option">CTO / Technical Lead</div>
-                                            <div class="custom-select-option" data-value="Project / Product Lead" role="option">Project / Product Lead</div>
-                                            <div class="custom-select-option" data-value="Employee / Staff" role="option">Employee / Staff</div>
-                                            <div class="custom-select-option" data-value="Student / Researcher" role="option">Student / Researcher</div>
-                                            <div class="custom-select-option" data-value="Other" role="option">Other</div>
+                                            <div class="custom-select-option" data-value="Risse" role="option">Risse</div>
+                                            <div class="custom-select-option" data-value="Custom Digital Solutions" role="option">Custom Digital Solutions</div>
+                                            <div class="custom-select-option" data-value="Business Process Automation" role="option">Business Process Automation</div>
+                                            <div class="custom-select-option" data-value="Other / Not Sure Yet" role="option">Other / Not Sure Yet</div>
                                         </div>
-                                        <input type="hidden" name="position" id="form-position" value="Manager">
+                                        <input type="hidden" name="topic" id="form-topic" value="">
                                     </div>
                                 </div>
                             </div>
-                            <div class="inquiry-row">
-                                <label class="inquiry-label">Company Size:</label>
+                            <div class="inquiry-row inquiry-row--stacked">
+                                <label class="inquiry-label" for="form-description">Briefly describe what you're looking for</label>
                                 <div class="inquiry-cell">
-                                    <div class="custom-select" id="custom-select-company-size" data-name="company-size">
-                                        <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
-                                            <span class="custom-select-value">More Than 51 Employees</span>
-                                            <span class="custom-select-arrow"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                                        </button>
-                                        <div class="custom-select-options" role="listbox">
-                                            <div class="custom-select-option" data-value="1 - 10 Employees" role="option">1 - 10 Employees</div>
-                                            <div class="custom-select-option" data-value="11 - 50 Employees" role="option">11 - 50 Employees</div>
-                                            <div class="custom-select-option selected" data-value="More Than 51 Employees" role="option">More Than 51 Employees</div>
-                                            <div class="custom-select-option" data-value="Self-Employed / Individual" role="option">Self-Employed / Individual</div>
-                                        </div>
-                                        <input type="hidden" name="company-size" id="form-company-size" value="More Than 51 Employees">
-                                    </div>
+                                    <textarea id="form-description" name="description" class="inquiry-input inquiry-textarea" rows="3" placeholder="Tell us about the project or solution you have in mind" required></textarea>
+                                </div>
+                            </div>
+                            <div class="inquiry-row inquiry-row--stacked">
+                                <label class="inquiry-label" for="form-challenges">What challenges or needs are you currently experiencing? <span class="inquiry-optional">(optional)</span></label>
+                                <div class="inquiry-cell">
+                                    <textarea id="form-challenges" name="challenges" class="inquiry-input inquiry-textarea" rows="3" placeholder="Current pain points, bottlenecks or goals"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="inquiry-section-header">Consultation Preferences</div>
+                        <div class="inquiry-table">
+                            <div class="inquiry-row">
+                                <label class="inquiry-label" for="form-date">Preferred Consultation Date <span class="inquiry-optional">(optional)</span></label>
+                                <div class="inquiry-cell">
+                                    <input type="date" id="form-date" name="date" class="inquiry-input">
                                 </div>
                             </div>
                             <div class="inquiry-row">
-                                <label class="inquiry-label">Organization Type:</label>
+                                <label class="inquiry-label">Preferred Consultation Mode:</label>
                                 <div class="inquiry-cell">
-                                    <div class="custom-select" id="custom-select-org-type" data-name="org-type">
+                                    <div class="custom-select" id="custom-select-mode" data-name="mode">
                                         <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
-                                            <span class="custom-select-value">Private - Sole Proprietorship</span>
+                                            <span class="custom-select-value">No Preference</span>
                                             <span class="custom-select-arrow"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                                         </button>
                                         <div class="custom-select-options" role="listbox">
-                                            <div class="custom-select-option selected" data-value="Private - Sole Proprietorship" role="option">Private - Sole Proprietorship</div>
-                                            <div class="custom-select-option" data-value="Private - Corporation" role="option">Private - Corporation</div>
-                                            <div class="custom-select-option" data-value="Government" role="option">Government</div>
-                                            <div class="custom-select-option" data-value="Non-Profit / NGO" role="option">Non-Profit / NGO</div>
-                                            <div class="custom-select-option" data-value="Academic / Educational" role="option">Academic / Educational</div>
-                                            <div class="custom-select-option" data-value="Startup" role="option">Startup</div>
-                                            <div class="custom-select-option" data-value="Other" role="option">Other</div>
+                                            <div class="custom-select-option" data-value="Online" role="option">Online</div>
+                                            <div class="custom-select-option" data-value="In-person" role="option">In-person</div>
+                                            <div class="custom-select-option selected" data-default data-value="No Preference" role="option">No Preference</div>
                                         </div>
-                                        <input type="hidden" name="org-type" id="form-org-type" value="Private - Sole Proprietorship">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="inquiry-row">
-                                <label class="inquiry-label">Industry:</label>
-                                <div class="inquiry-cell">
-                                    <div class="custom-select" id="custom-select-industry" data-name="industry">
-                                        <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
-                                            <span class="custom-select-value">E-Commerce</span>
-                                            <span class="custom-select-arrow"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                                        </button>
-                                        <div class="custom-select-options" role="listbox">
-                                            <div class="custom-select-option selected" data-value="E-Commerce" role="option">E-Commerce</div>
-                                            <div class="custom-select-option" data-value="Manufacturing" role="option">Manufacturing</div>
-                                            <div class="custom-select-option" data-value="Healthcare" role="option">Healthcare</div>
-                                            <div class="custom-select-option" data-value="Education & EdTech" role="option">Education &amp; EdTech</div>
-                                            <div class="custom-select-option" data-value="Finance & Banking" role="option">Finance &amp; Banking</div>
-                                            <div class="custom-select-option" data-value="Logistics & Supply Chain" role="option">Logistics &amp; Supply Chain</div>
-                                            <div class="custom-select-option" data-value="Technology & IT" role="option">Technology &amp; IT</div>
-                                            <div class="custom-select-option" data-value="Retail" role="option">Retail</div>
-                                            <div class="custom-select-option" data-value="Agriculture" role="option">Agriculture</div>
-                                            <div class="custom-select-option" data-value="Other" role="option">Other</div>
-                                        </div>
-                                        <input type="hidden" name="industry" id="form-industry" value="E-Commerce">
+                                        <input type="hidden" name="mode" id="form-mode" value="No Preference">
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Client's Solution -->
-                        <div class="inquiry-section-header">Client's Solution</div>
+                        <div class="inquiry-section-header">Additional Information</div>
                         <div class="inquiry-table">
                             <div class="inquiry-row">
-                                <label class="inquiry-label">Operations To Improve:</label>
+                                <label class="inquiry-label" for="form-referral">How did you hear about Acamad? <span class="inquiry-optional">(optional)</span></label>
                                 <div class="inquiry-cell">
-                                    <div class="custom-select" id="custom-select-operations" data-name="operations">
-                                        <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
-                                            <span class="custom-select-value">Customer Experience, Sales</span>
-                                            <span class="custom-select-arrow"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                                        </button>
-                                        <div class="custom-select-options" role="listbox">
-                                            <div class="custom-select-option selected" data-value="Customer Experience, Sales" role="option">Customer Experience, Sales</div>
-                                            <div class="custom-select-option" data-value="Business Processes Optimization" role="option">Business Processes Optimization</div>
-                                            <div class="custom-select-option" data-value="Data & Information Management" role="option">Data &amp; Information Management</div>
-                                            <div class="custom-select-option" data-value="Automation" role="option">Automation</div>
-                                            <div class="custom-select-option" data-value="Research & Development" role="option">Research &amp; Development</div>
-                                            <div class="custom-select-option" data-value="Customer Experience" role="option">Customer Experience</div>
-                                            <div class="custom-select-option" data-value="Other" role="option">Other</div>
-                                        </div>
-                                        <input type="hidden" name="operations" id="form-operations" value="Customer Experience, Sales">
-                                    </div>
+                                    <input type="text" id="form-referral" name="referral" class="inquiry-input" placeholder="Facebook, LinkedIn, a friend…">
                                 </div>
                             </div>
-                            <div class="inquiry-row">
-                                <label class="inquiry-label">Budget Range:</label>
+                            <div class="inquiry-row inquiry-row--stacked">
+                                <label class="inquiry-label" for="form-notes">Additional Notes <span class="inquiry-optional">(optional)</span></label>
                                 <div class="inquiry-cell">
-                                    <div class="custom-select" id="custom-select-budget" data-name="budget">
-                                        <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
-                                            <span class="custom-select-value">More Than 51 Employees</span>
-                                            <span class="custom-select-arrow"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                                        </button>
-                                        <div class="custom-select-options" role="listbox">
-                                            <div class="custom-select-option" data-value="Below ₱50,000" role="option">Below ₱50,000</div>
-                                            <div class="custom-select-option" data-value="₱50,000 - ₱100,000" role="option">₱50,000 - ₱100,000</div>
-                                            <div class="custom-select-option" data-value="₱100,000 - ₱500,000" role="option">₱100,000 - ₱500,000</div>
-                                            <div class="custom-select-option" data-value="₱500,000 - ₱1,000,000" role="option">₱500,000 - ₱1,000,000</div>
-                                            <div class="custom-select-option" data-value="Above ₱1,000,000" role="option">Above ₱1,000,000</div>
-                                            <div class="custom-select-option selected" data-value="More Than 51 Employees" role="option">More Than 51 Employees</div>
-                                        </div>
-                                        <input type="hidden" name="budget" id="form-budget" value="More Than 51 Employees">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="inquiry-row">
-                                <label class="inquiry-label">Acquisition Of Solution:</label>
-                                <div class="inquiry-cell">
-                                    <div class="custom-select" id="custom-select-acquisition" data-name="acquisition">
-                                        <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
-                                            <span class="custom-select-value">Private - Sole Proprietorship</span>
-                                            <span class="custom-select-arrow"><svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                                        </button>
-                                        <div class="custom-select-options" role="listbox">
-                                            <div class="custom-select-option selected" data-value="Private - Sole Proprietorship" role="option">Private - Sole Proprietorship</div>
-                                            <div class="custom-select-option" data-value="Private - Corporation" role="option">Private - Corporation</div>
-                                            <div class="custom-select-option" data-value="Government Procurement" role="option">Government Procurement</div>
-                                            <div class="custom-select-option" data-value="Academic / Research Grant" role="option">Academic / Research Grant</div>
-                                            <div class="custom-select-option" data-value="Other" role="option">Other</div>
-                                        </div>
-                                        <input type="hidden" name="acquisition" id="form-acquisition" value="Private - Sole Proprietorship">
-                                    </div>
+                                    <textarea id="form-notes" name="notes" class="inquiry-input inquiry-textarea" rows="3" placeholder="Anything else we should know"></textarea>
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Spam trap: hidden from people, bots fill it in; the Sheet script drops those submissions -->
+                        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 
                         <button type="submit" class="inquiry-submit-btn" id="btn-submit-consultation">SUBMIT INQUIRY</button>
-                        <div class="form-status" id="form-status"></div>
+                        <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
                     </form>
                 </div>
             </div>
 
-            <!-- Bottom Bar: Legacy Statement, Grand Watermark, & Social Links (Matching Reference Mockup) -->
-            <div class="inquiry-bottom-bar" id="inquiry-bottom-bar">
-                <div class="inquiry-legacy-lockup">
-                    <div class="inquiry-watermark-logo" aria-hidden="true" role="img" aria-label="Acamad - Where Legacy Starts with Vision"></div>
-                </div>
+        </div>
 
-                <div class="inquiry-social-links">
-                    <a href="https://www.facebook.com/acamad.ph" target="_blank" rel="noopener noreferrer" class="inquiry-social-item">
-                        <span>FACEBOOK</span>
-                        <span class="social-arrow">&#8599;</span>
-                    </a>
-                    <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="inquiry-social-item">
-                        <span>LINKEDIN</span>
-                        <span class="social-arrow">&#8599;</span>
-                    </a>
-                    <a href="mailto:acamad.technologies@gmail.com" class="inquiry-social-item" title="Send email to acamad.technologies@gmail.com">
-                        <span>GMAIL</span>
-                        <span class="social-arrow">&#8599;</span>
-                    </a>
-                </div>
+        <!-- Bottom Bar: same component & position as the Hero footer (pinned to the full-width page), dark-on-light variant -->
+        <div class="problem-bottom-bar problem-bottom-bar--light" id="inquiry-bottom-bar">
+            <div class="footer-legacy-lockup" role="img" aria-label="Acamad - Where Legacy Starts with Vision">
+                <div class="footer-logotype" aria-hidden="true"></div>
+                <div class="footer-tagline" aria-hidden="true"></div>
+            </div>
+
+            <div class="social-links-col">
+                <a href="https://www.facebook.com/acamad.ph" target="_blank" rel="noopener noreferrer" class="social-link-item">
+                    <span>FACEBOOK</span>
+                    <span class="social-arrow">&#8599;</span>
+                </a>
+                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="social-link-item">
+                    <span>LINKEDIN</span>
+                    <span class="social-arrow">&#8599;</span>
+                </a>
+                <a href="mailto:acamad.technologies@gmail.com" class="social-link-item" title="Send email to acamad.technologies@gmail.com">
+                    <span>EMAIL</span>
+                    <span class="social-arrow">&#8599;</span>
+                </a>
             </div>
         </div>
     </div>
