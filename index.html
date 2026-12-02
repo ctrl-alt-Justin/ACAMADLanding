@@ -406,7 +406,10 @@
             <!-- Dynamic ambient tech particle canvas -->
             <canvas class="tank-particles-canvas" id="tank-particles-canvas"></canvas>
 
-            <svg class="focal-svg" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice">
+            <!-- Animated rings are separate SVGs so each one moves on its own layer -->
+
+            <!-- Breathing center spotlight glow -->
+            <svg class="focal-svg focal-anim focal-glow" viewBox="230 -20 940 940">
                 <defs>
                     <radialGradient id="focal-glow-rad" cx="50%" cy="50%" r="50%">
                         <stop offset="0%" stop-color="rgba(65, 88, 25, 0.48)" />
@@ -414,6 +417,28 @@
                         <stop offset="70%" stop-color="rgba(10, 15, 4, 0.05)" />
                         <stop offset="100%" stop-color="transparent" />
                     </radialGradient>
+                </defs>
+                <circle cx="700" cy="450" r="460" fill="url(#focal-glow-rad)" />
+            </svg>
+
+            <!-- Clockwise orbiting tech ring -->
+            <svg class="focal-svg focal-anim focal-spin-cw" viewBox="400 150 600 600">
+                <circle cx="700" cy="450" r="290" fill="none" stroke="rgba(143, 163, 62, 0.22)" stroke-width="1.2" stroke-dasharray="8 12 2 12" />
+            </svg>
+
+            <!-- Counter-clockwise orbiting tech ring -->
+            <svg class="focal-svg focal-anim focal-spin-ccw" viewBox="140 -110 1120 1120">
+                <circle cx="700" cy="450" r="550" fill="none" stroke="rgba(143, 163, 62, 0.14)" stroke-width="1" stroke-dasharray="12 16 3 16" />
+            </svg>
+
+            <!-- Expanding optical pulse ripple (drawn at its largest size, scaled up from ~45%) -->
+            <svg class="focal-svg focal-anim focal-pulse" viewBox="250 0 900 900">
+                <circle cx="700" cy="450" r="440" fill="none" stroke="rgba(190, 220, 85, 0.28)" stroke-width="2" />
+            </svg>
+
+            <!-- Static parts -->
+            <svg class="focal-svg" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice">
+                <defs>
                     <linearGradient id="ray-grad-tl" x1="100%" y1="100%" x2="0%" y2="0%">
                         <stop offset="0%" stop-color="rgba(143, 163, 62, 0.28)" />
                         <stop offset="70%" stop-color="rgba(143, 163, 62, 0.05)" />
@@ -436,26 +461,10 @@
                     </linearGradient>
                 </defs>
 
-                <!-- Dynamic Breathing Center Spotlight Glow -->
-                <circle class="focal-glow-circle" cx="700" cy="450" r="460" fill="url(#focal-glow-rad)" />
-
                 <!-- Static Base Focal Depth Rings -->
                 <circle cx="700" cy="450" r="190" fill="none" stroke="rgba(143, 163, 62, 0.15)" stroke-width="1" />
                 <circle cx="700" cy="450" r="410" fill="none" stroke="rgba(143, 163, 62, 0.12)" stroke-width="1" />
-
-                <!-- Dynamic Clockwise Orbiting Tech Ring -->
-                <g class="focal-group-rot-cw">
-                    <circle cx="700" cy="450" r="290" fill="none" stroke="rgba(143, 163, 62, 0.22)" stroke-width="1.2" stroke-dasharray="8 12 2 12" />
-                    <circle cx="700" cy="450" r="690" fill="none" stroke="rgba(143, 163, 62, 0.07)" stroke-width="1" stroke-dasharray="14 18 3 18" />
-                </g>
-
-                <!-- Dynamic Counter-Clockwise Orbiting Tech Ring -->
-                <g class="focal-group-rot-ccw">
-                    <circle cx="700" cy="450" r="550" fill="none" stroke="rgba(143, 163, 62, 0.14)" stroke-width="1" stroke-dasharray="12 16 3 16" />
-                </g>
-
-                <!-- Dynamic Expanding Optical Pulse Ripple -->
-                <circle class="focal-pulse-wave" cx="700" cy="450" r="230" fill="none" stroke="rgba(190, 220, 85, 0.28)" stroke-width="1.5" />
+                <circle cx="700" cy="450" r="690" fill="none" stroke="rgba(143, 163, 62, 0.07)" stroke-width="1" stroke-dasharray="14 18 3 18" />
 
                 <!-- Converging Perspective Vanishing Rays (Lead user gaze straight to center) -->
                 <line x1="60" y1="60" x2="420" y2="330" stroke="url(#ray-grad-tl)" stroke-width="1.2" />
@@ -577,6 +586,136 @@
         </div>
     </section>
 
+    <!-- ===== PHONE PAGE (shown instead of the views above on phones) ===== -->
+    <main class="phone-page" id="phone-page">
+        <!-- HERO -->
+        <section class="ph-section ph-hero" id="ph-hero" data-ph-view="hero">
+            <div class="ph-figure ph-figure--hero">
+                <video class="ph-sculpture" id="ph-hero-video" muted loop playsinline preload="metadata"
+                       poster="assets/logostatic_whole_still.webp" aria-hidden="true">
+                    <source src="Files/logostatic_whole.webm" type="video/webm">
+                </video>
+            </div>
+            <h1 class="ph-hero-title">
+                <span>Building</span>
+                <span>Solutions</span>
+                <span>That Matter</span>
+            </h1>
+            <p class="ph-hero-desc">We help businesses and founders turn challenges and ideas into practical and technology-driven solutions.</p>
+            <button class="ph-btn-cta" type="button" data-ph-goto="tank">SEE WHAT WE'RE BUILDING</button>
+
+            <div class="ph-partners">
+                <span class="ph-animo-tile" title="Animo Labs - Incubator &amp; Research Partner"><img src="companyassets/animo_labs_transparent.png" alt="Animo Labs" loading="lazy"></span>
+                <img class="ph-cytron" src="companyassets/cytron tech logo.png" alt="Cytron Technologies" title="Cytron Technologies - Hardware &amp; IoT Partner" loading="lazy">
+            </div>
+        </section>
+
+        <!-- INNOVATION TANK (accordion; preview opens under the chosen item) -->
+        <section class="ph-section ph-tank" id="ph-tank" data-ph-view="tank">
+            <h2 class="ph-tank-title">In Our &ldquo;Innovation Tank&rdquo;</h2>
+            <div class="ph-tank-stack" id="ph-tank-stack"></div>
+        </section>
+
+        <!-- Backstage readout -->
+        <div class="ph-backstage" aria-hidden="true">
+            <p class="ph-backstage-line">[?] Presence of a backstage guy detected</p>
+            <p class="ph-backstage-line">Message: &ldquo;Where Legacy Starts With Vision&rdquo;</p>
+        </div>
+
+        <!-- ABOUT US -->
+        <section class="ph-section ph-about" id="ph-about" data-ph-view="about">
+            <div class="ph-figure ph-figure--about" id="ph-about-figure">
+                <img class="ph-sculpture" src="assets/logostatic_whole_still.webp" alt="" loading="lazy">
+                <div class="ph-box ph-box--head" id="ph-box-head"><span class="ph-tab">ABOUT US</span><span class="ph-q" aria-hidden="true">?</span></div>
+                <div class="ph-runner" id="ph-runner"><img src="assets/runner-symbol.png" alt="Acamad Runner Emblem" loading="lazy"></div>
+                <div class="ph-badge ph-badge--limitless" id="ph-badge-limitless">Limitless</div>
+                <div class="ph-badge ph-badge--growth" id="ph-badge-growth">Growth</div>
+                <div class="ph-badge ph-badge--zeal" id="ph-badge-zeal">Zeal</div>
+            </div>
+            <h2 class="ph-title">WHO WE ARE</h2>
+            <div class="ph-card-dual" id="ph-about-card">
+                <p class="ph-pane-dark">We are an interdisciplinary research, development, and innovation startup initially founded in 2021. Rooted in education, robotics, and innovation, we develop solutions that turn meaningful ideas and problems into lasting impact.</p>
+                <p class="ph-pane-light">In 2026, we relaunched with a renewed focus on building impactful technologies and solutions for people and organizations.</p>
+            </div>
+            <svg class="ph-lines" id="ph-about-lines" aria-hidden="true"></svg>
+        </section>
+
+        <!-- OUR JOURNEY -->
+        <section class="ph-section ph-journey" id="ph-journey" data-ph-view="journey">
+            <div class="ph-figure ph-figure--journey" id="ph-journey-figure">
+                <img class="ph-sculpture" src="assets/logostatic_whole_still.webp" alt="" loading="lazy">
+                <div class="ph-box ph-box--body" id="ph-box-body"><span class="ph-tab">OUR JOURNEY</span></div>
+            </div>
+            <div class="ph-story" id="ph-story">
+                <h2 class="ph-title">THE ACAMAD STORY</h2>
+                <ul class="ph-story-card" id="ph-story-card">
+                    <li>10+ Years - Robotics &amp; Innovation Experience</li>
+                    <li>Recognized locally and internationally in Innovation and Business</li>
+                    <li>Startup incubatee of DLSU Animo Labs since 2022</li>
+                    <li>5 years of collaborations with different organizations</li>
+                </ul>
+            </div>
+            <div class="ph-carousel" aria-label="Journey photos">
+                <div class="ph-carousel-track" id="ph-carousel-track"></div>
+            </div>
+            <svg class="ph-lines" id="ph-journey-lines" aria-hidden="true"></svg>
+        </section>
+
+        <!-- OUR MOVEMENT -->
+        <section class="ph-section ph-movement" id="ph-movement" data-ph-view="movement">
+            <div class="ph-figure ph-figure--movement" id="ph-movement-figure">
+                <img class="ph-sculpture" src="assets/logostatic_whole_still.webp" alt="" loading="lazy">
+                <div class="ph-box ph-box--tail" id="ph-box-tail"><span class="ph-tab">OUR MOVEMENT</span></div>
+            </div>
+            <h2 class="ph-title ph-title--services">SERVICES</h2>
+            <div class="ph-services" id="ph-services">
+                <ul class="ph-services-list">
+                    <li>Client-Based Solutions</li>
+                    <li>Startup Idea Validation &amp; Prototyping</li>
+                    <li>Research &amp; Development Support</li>
+                </ul>
+                <button class="ph-dropdown-trigger" id="ph-dropdown-trigger" type="button" aria-expanded="true" aria-controls="ph-dropdown-list">
+                    <span>What can we help you improve?</span>
+                    <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" aria-hidden="true"><polygon points="0,0 12,0 6,8"/></svg>
+                </button>
+                <ul class="ph-dropdown-list" id="ph-dropdown-list">
+                    <li>Business Processes Optimization</li>
+                    <li>Data &amp; Information Management</li>
+                    <li>Automation</li>
+                    <li>Research &amp; Development</li>
+                    <li>Customer Experience</li>
+                </ul>
+            </div>
+            <svg class="ph-lines" id="ph-movement-lines" aria-hidden="true"></svg>
+        </section>
+
+        <!-- CONTACT + FOOTER -->
+        <section class="ph-section ph-cta" id="ph-cta">
+            <div class="ph-cta-ambient" aria-hidden="true"></div>
+            <h2 class="ph-cta-title">Have a problem that needs solving?</h2>
+            <p class="ph-cta-desc">Whether you need to improve an existing system, validate an idea, or explore something new, let's start with the problem.</p>
+            <button class="btn-problem-consultation ph-cta-btn" id="ph-btn-consultation" type="button">
+                <span>BOOK A FREE CONSULTATION</span>
+                <span class="arrow-glyph">&rarr;</span>
+            </button>
+            <div class="social-links-col ph-social">
+                <a href="https://www.facebook.com/acamad.ph" target="_blank" rel="noopener noreferrer" class="social-link-item">
+                    <span>FACEBOOK</span><span class="social-arrow">&#8599;</span>
+                </a>
+                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="social-link-item">
+                    <span>LINKEDIN</span><span class="social-arrow">&#8599;</span>
+                </a>
+                <a href="mailto:acamad.technologies@gmail.com" class="social-link-item">
+                    <span>EMAIL</span><span class="social-arrow">&#8599;</span>
+                </a>
+            </div>
+            <div class="footer-legacy-lockup ph-lockup" role="img" aria-label="Acamad - Where Legacy Starts with Vision">
+                <div class="footer-logotype" aria-hidden="true"></div>
+                <div class="footer-tagline" aria-hidden="true"></div>
+            </div>
+        </section>
+    </main>
+
     <!-- ===== CONSULTATION FULL-PAGE INQUIRY FORM ===== -->
     <div class="consultation-fullpage" id="consultation-modal" aria-hidden="true">
         <div class="consultation-fullpage-backdrop" id="modal-backdrop">
@@ -590,7 +729,7 @@
             <div class="inquiry-layout">
                 <!-- Left: Title & Description -->
                 <div class="inquiry-left">
-                    <h2 class="inquiry-title">INQUIRY<br>FORM</h2>
+                    <h2 class="inquiry-title">INQUIRY <br>FORM</h2>
                     <p class="inquiry-desc">
                         Have a problem that needs solving?<br>
                         We'd love to hear about it.<br>

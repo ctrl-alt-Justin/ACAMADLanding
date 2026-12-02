@@ -55,13 +55,30 @@ let currentView = 'hero';   // 'hero' | 'about' | 'journey' | 'movement' | 'tank
 let activeLayer = null;     // 'risse' | 'digital' | 'client' | null
 let isAnimating = false;
 
-// Video playback controller
-function playAllVideos() {
-    $$('video').forEach(vid => {
-        vid.muted = true;
-        const p = vid.play();
-        if (p !== undefined) p.catch(() => {});
-    });
+// Logo video only plays while it's visible (paused in the tank and behind the inquiry form)
+// Keep in sync with the phone media query in styles.css
+const phoneQuery = window.matchMedia('(max-width: 600px), (max-height: 500px) and (max-width: 1000px)');
+const isPhone = () => phoneQuery.matches;
+let phoneHeroVisible = true;
+
+function playVideo(vid) {
+    vid.muted = true;
+    const p = vid.play();
+    if (p !== undefined) p.catch(() => {});
+}
+
+function syncLogoVideo() {
+    const logo = $('#hero-logo-video');
+    const phoneVid = $('#ph-hero-video');
+    const phone = isPhone();
+    if (logo) {
+        if (phone || currentView === 'tank' || window.isConsultationOpen) logo.pause();
+        else playVideo(logo);
+    }
+    if (phoneVid) {
+        if (phone && phoneHeroVisible && !window.isConsultationOpen) playVideo(phoneVid);
+        else phoneVid.pause();
+    }
 }
 
 // Sculpture anatomical highlight box controller
@@ -137,11 +154,13 @@ function updateJourneyConnectorLines() {
     const cardRect = card.getBoundingClientRect();
     const bodyRect = boxBody.getBoundingClientRect();
 
-    // Figma "Vector 1": from the story card's top edge (59.8% across) to the OUR JOURNEY box's left side (19.4% down)
+    // Figma "Vector 1": from the story card's top edge (59.8% across) to the OUR JOURNEY box's left side (19.4% down).
+    // On portrait tablets the card sits above the box, so start from its bottom edge instead.
     const lineStoryToBody = $('#line-story-to-body');
     if (lineStoryToBody) {
+        const cardAboveBox = cardRect.bottom < bodyRect.top;
         lineStoryToBody.setAttribute('x1', Math.round(cardRect.left + cardRect.width * 0.598 - svgRect.left));
-        lineStoryToBody.setAttribute('y1', Math.round(cardRect.top - svgRect.top));
+        lineStoryToBody.setAttribute('y1', Math.round((cardAboveBox ? cardRect.bottom : cardRect.top) - svgRect.top));
         lineStoryToBody.setAttribute('x2', Math.round(bodyRect.left - svgRect.left));
         lineStoryToBody.setAttribute('y2', Math.round((bodyRect.top + bodyRect.height * 0.194) - svgRect.top));
     }
@@ -333,73 +352,47 @@ function initHomeScrollParallax() {
 
     if (!viewHero) return;
 
+    // quickSetter skips GSAP's per-call overhead; this runs every frame
+    const setter = (targets, prop, unit) => (targets && (!Array.isArray(targets) || targets.length))
+        ? gsap.quickSetter(targets, prop, unit) : () => {};
+    const setHeroTextY   = setter(heroText, 'y', 'px');
+    const setSculptureY  = setter(sharedSculpture, 'y', 'px');
+    const setBackdropY   = setter([...meshPatterns, bgDeepBase, bgDynamicCanvas].filter(Boolean), 'y', 'px');
+    const setGlowY       = setter(bgPortalGlow, 'y', 'px');
+    const setGlowOpacity = setter(bgPortalGlow, 'opacity');
+    const setProblemY    = setter(problemContent, 'y', 'px');
+
     // Synchronous Parallax Frame Renderer (updates text, logo, and background in sync)
     function renderParallax(scrollY) {
         const maxScroll = viewHero.scrollHeight - viewHero.clientHeight;
         const progress = maxScroll > 0 ? scrollY / maxScroll : 0;
 
         // 1. Hero Text moves noticeably FASTER (1.30x effective speed) to emphasize foreground parallax
-        if (heroText) {
-            gsap.set(heroText, {
-                y: -scrollY * 0.30,
-            });
-        }
+        setHeroTextY(-scrollY * 0.30);
 
         // 2. 3D Logo stays STUCK to Section 1, moving in sync with the hero.
         // Position only: opacity/scale belong to the view transitions (forcing opacity here
         // made the sculpture reappear when momentum scroll kept running into the Innovation Tank).
-        if (sharedSculpture) {
-            gsap.set(sharedSculpture, {
-                y: -scrollY - (scrollY * 0.15),
-            });
-        }
+        setSculptureY(-scrollY * 1.15);
 
-        // 3. Dark Pattern in Background moves MUCH SLOWER (0.12x speed)
-        // Foreground text (1.30x) vs Background pattern (0.12x) creates a dramatic 10:1 parallax contrast!
-        if (meshPatterns.length) {
-            gsap.set(meshPatterns, {
-                y: -scrollY * 0.12,
-            });
-        }
-        if (bgDeepBase) {
-            gsap.set(bgDeepBase, {
-                y: -scrollY * 0.12,
-            });
-        }
-        if (bgDynamicCanvas) {
-            gsap.set(bgDynamicCanvas, {
-                y: -scrollY * 0.12,
-            });
-        }
+        // 3. Dark pattern, deep base and ambient canvas move MUCH SLOWER (0.12x speed)
+        setBackdropY(-scrollY * 0.12);
 
         // 4. Subtle ambient glow depth layer
-        if (bgPortalGlow) {
-            gsap.set(bgPortalGlow, {
-                y: -scrollY * 0.08,
-                opacity: 0.25 + progress * 0.22,
-            });
-        }
+        setGlowY(-scrollY * 0.08);
+        setGlowOpacity(0.25 + progress * 0.22);
 
         // 5. Section 2 (Problem) text floats into view with enhanced foreground speed
-        if (problemContent) {
-            gsap.set(problemContent, {
-                y: (1 - progress) * 60,
-                x: 0,
-                rotationX: 0,
-                rotationY: 0,
-            });
-        }
+        setProblemY((1 - progress) * 60);
     }
 
-    // -------------------------------------------------------
-    // Luxurious Inertial Momentum Scroller ("Slidy, Smooth & Slightly Slower")
-    // -------------------------------------------------------
+    // Smooth wheel scrolling
     let currentScroll = 0;
     let targetScroll = 0;
     let isLerping = false;
     let rafId = null;
-    const lerpDamping = 0.075;     // Buttery smooth exponential damping
-    const speedScale  = 0.65;      // Slightly slower wheel multiplier (65% speed) for measured, dignified control
+    const lerpDamping = 0.18;      // share of the remaining distance covered each frame
+    const speedScale  = 1;
 
     function updateLerp() {
         if (currentView !== 'hero') {
@@ -408,7 +401,7 @@ function initHomeScrollParallax() {
         }
 
         const diff = targetScroll - currentScroll;
-        if (Math.abs(diff) > 0.25) {
+        if (Math.abs(diff) > 0.5) {
             currentScroll += diff * lerpDamping;
             viewHero.scrollTop = currentScroll;
             renderParallax(currentScroll);
@@ -430,7 +423,7 @@ function initHomeScrollParallax() {
 
     // Intercept mouse wheel on hero view to replace harsh notched jumps with silky momentum glide
     window.addEventListener('wheel', (e) => {
-        if (currentView !== 'hero') return;
+        if (currentView !== 'hero' || isPhone()) return;   // phones scroll the document natively
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName)) return;
         if (e.target?.closest('.consultation-fullpage')) return;
 
@@ -458,7 +451,7 @@ function initHomeScrollParallax() {
 
     // Smooth keyboard scrolling (Arrow keys, PageUp/Down, Space)
     window.addEventListener('keydown', (e) => {
-        if (currentView !== 'hero') return;
+        if (currentView !== 'hero' || isPhone()) return;
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
 
         const maxScroll = viewHero.scrollHeight - viewHero.clientHeight;
@@ -505,6 +498,13 @@ function initHomeScrollParallax() {
         });
     }
 
+    // Glide the hero back to the top (clicking the logo / current nav link while already on the hero)
+    window.heroGlideToTop = () => {
+        currentScroll = viewHero.scrollTop;
+        targetScroll = 0;
+        triggerLerp();
+    };
+
     // Expose reset / jump helper for view transitions
     window.resetHeroSmoothScroll = () => {
         targetScroll = 0;
@@ -549,9 +549,10 @@ document.addEventListener('DOMContentLoaded', () => {
     initHomeScrollParallax();
     initBackgroundDynamic();
     initJourneyCarousel();
-    playAllVideos();
+    initPhonePage();
+    syncLogoVideo();
     updateSculptureHighlight(currentView);
-    document.addEventListener('click', playAllVideos, { once: true });
+    document.addEventListener('click', syncLogoVideo, { once: true });
     window.addEventListener('resize', updateAllConnectorLines);
     // Sculpture resizes (CSS transition) when entering Hero/About; redraw lines once it settles
     $('#hero-emblem-wrapper')?.addEventListener('transitionend', (e) => {
@@ -700,6 +701,11 @@ function navigateToView(targetView, isImmediate = false) {
         }, targetView);
         return;
     }
+    // Phones: one scrolling page, so "going to a view" means scrolling to its section
+    if (isPhone()) {
+        phoneScrollTo(targetView, isImmediate);
+        return;
+    }
     if (isAnimating && !isImmediate) {
         if (currentView === 'tank' && targetView !== 'tank') {
             gsap.killTweensOf(['.tank-title', '.tank-layer', '.tank-roof-frame', '#tank-focal-pattern', viewTank, bgParallax, bgPortalGlow, meshLeft, meshRight, sharedSculpture, btnBack]);
@@ -709,11 +715,8 @@ function navigateToView(targetView, isImmediate = false) {
         }
     }
     if (currentView === targetView && !isImmediate) {
-        if (targetView === 'hero' && viewHero) {
-            viewHero.scrollTo({ top: 0, behavior: 'smooth' });
-            currentScroll = 0;
-            targetScroll = 0;
-            if (typeof renderParallax === 'function') renderParallax(0);
+        if (targetView === 'hero' && window.heroGlideToTop) {
+            window.heroGlideToTop();
         }
         return;
     }
@@ -759,8 +762,8 @@ function navigateToView(targetView, isImmediate = false) {
         if (targetView === 'about') setTimeout(updateAboutConnectorLines, 50);
         if (targetView === 'journey') setTimeout(updateJourneyConnectorLines, 50);
         if (targetView === 'movement') setTimeout(updateMovementConnectorLines, 50);
-        playAllVideos();
         currentView = targetView;
+        syncLogoVideo();
         return;
     }
 
@@ -846,7 +849,7 @@ function switchBetweenStandardViews(fromView, toView) {
                     gsap.set(v, { visibility: 'hidden', opacity: 0 });
                 }
             });
-            playAllVideos();
+            syncLogoVideo();
             currentView = toView;
             if (toView === 'about') updateAboutConnectorLines();
             if (toView === 'journey') updateJourneyConnectorLines();
@@ -1005,6 +1008,9 @@ function switchBetweenStandardViews(fromView, toView) {
     }
 }
 
+// Speed multiplier for the tank enter/leave timelines
+const TANK_TRANSITION_SPEED = 1.5;
+
 // -------------------------------------------------------
 // VIEW TRANSITION: Current View → Tank (4-Step Parting Mesh Portal)
 // -------------------------------------------------------
@@ -1026,6 +1032,7 @@ function transitionToTank() {
             viewTank.classList.add('active');
             document.body.classList.add('tank-open');   // CSS hard-hides the sculpture while in the tank
             currentView = 'tank';
+            syncLogoVideo();   // sculpture is hidden in the tank
         },
     });
 
@@ -1104,7 +1111,9 @@ function transitionToTank() {
     // STEP 4: Elements fade in (2.0s – 2.9s)
     // ===================================================
     .set(viewTank, { visibility: 'visible', opacity: 1, zIndex: 15 }, 1.8)
-    .set(['.tank-title', '.tank-layer', '.tank-roof-frame', '#tank-focal-pattern'], { opacity: 0, y: 35, scale: 0.92, filter: 'blur(5px)' }, 1.8)
+    .set(['.tank-title', '.tank-layer', '.tank-roof-frame'], { opacity: 0, y: 35, scale: 0.92, filter: 'blur(5px)' }, 1.8)
+    // No blur on the full-screen pattern, too expensive to animate
+    .set('#tank-focal-pattern', { opacity: 0, y: 35, scale: 0.92 }, 1.8)
     .set(btnBack, { visibility: 'visible', opacity: 0, y: 20 }, 1.8)
 
     // Focal pattern emerges behind the tank, guiding focus to center
@@ -1112,7 +1121,6 @@ function transitionToTank() {
         opacity: 1,
         y: 0,
         scale: 1,
-        filter: 'blur(0px)',
         duration: 0.9,
         ease: 'power3.out',
     }, 1.95)
@@ -1144,6 +1152,8 @@ function transitionToTank() {
         y: 0,
         duration: 0.55,
     }, 2.45);
+
+    tl.timeScale(TANK_TRANSITION_SPEED);
 }
 
 // -------------------------------------------------------
@@ -1156,6 +1166,7 @@ function leaveTankTo(targetView = 'hero') {
     }
     isAnimating = true;
     document.body.classList.remove('tank-open');   // let the sculpture fade back in
+    $('#hero-logo-video')?.play().catch(() => {});   // resume before it fades in, not after
 
     // If a layer is open, collapse first, then transition
     if (activeLayer) {
@@ -1191,9 +1202,9 @@ function doLeaveTankTo(targetView) {
                 }
             }
             if (targetView === 'about') setTimeout(updateAboutConnectorLines, 50);
-            playAllVideos();
             isAnimating = false;
             currentView = targetView;
+            syncLogoVideo();
         },
     });
 
@@ -1201,7 +1212,7 @@ function doLeaveTankTo(targetView) {
     tl.to(btnBack, {
         opacity: 0, y: 15, duration: 0.25,
     }, 0)
-    .to(['.tank-title', '.tank-layer', '.tank-roof-frame', '#tank-focal-pattern'], {
+    .to(['.tank-title', '.tank-layer', '.tank-roof-frame'], {
         opacity: 0,
         y: 25,
         scale: 0.92,
@@ -1209,6 +1220,12 @@ function doLeaveTankTo(targetView) {
         duration: 0.45,
         stagger: 0.04,
     }, 0)
+    .to('#tank-focal-pattern', {
+        opacity: 0,
+        y: 25,
+        scale: 0.92,
+        duration: 0.45,
+    }, 0.12)
     .to(viewTank, {
         opacity: 0,
         duration: 0.35,
@@ -1272,6 +1289,8 @@ function doLeaveTankTo(targetView) {
             tl.call(runBackstageLoop, null, 0.9);
         }
     }
+
+    tl.timeScale(TANK_TRANSITION_SPEED);
 }
 
 // -------------------------------------------------------
@@ -1402,7 +1421,7 @@ function initConsultationModal() {
         // Elements on screen to fade out so ONLY the ambient background is visible
         const pageElements = [
             '#view-hero', '#view-about', '#view-journey', '#view-movement', '#view-tank',
-            '#shared-sculpture'
+            '#shared-sculpture', '#phone-page'
         ];
 
         // Ensure child elements inside hero remain fully opaque
@@ -1424,6 +1443,7 @@ function initConsultationModal() {
                 modal.setAttribute('aria-hidden', 'false');
                 document.body.style.overflow = 'hidden';
                 document.body.classList.add('inquiry-form-active');
+                syncLogoVideo();   // page is covered: pause the sculpture
 
                 // Animate backdrop white wash
                 gsap.fromTo(backdrop, 
@@ -1458,8 +1478,10 @@ function initConsultationModal() {
             return;
         }
         window.isConsultationOpen = false;
+        syncLogoVideo();   // resume the sculpture while the page fades back in
 
-        const isNavigatingToOtherView = targetView && targetView !== currentView;
+        // Phones never switch views, they scroll (see phoneScrollTo)
+        const isNavigatingToOtherView = targetView && targetView !== currentView && !isPhone();
         const prevViewEl = $(`#view-${currentView}`);
 
         // If navigating to a different view, immediately deactivate and hide the previous view to prevent overlap
@@ -1487,6 +1509,7 @@ function initConsultationModal() {
             delay: 0.04,
             ease: 'power2.inOut',
             onComplete: () => {
+                gsap.to('#phone-page', { opacity: 1, scale: 1, duration: 0.35, ease: 'power2.out', clearProps: 'opacity,scale,transform' });
                 modal.classList.remove('open');
                 modal.setAttribute('aria-hidden', 'true');
                 $('#inquiry-bg-video')?.pause();
@@ -1518,7 +1541,7 @@ function initConsultationModal() {
                         clearProps: 'opacity,scale'
                     });
 
-                    const activeViewId = window.currentView || currentView || 'hero';
+                    const activeViewId = currentView || 'hero';
                     const activeViewEl = $(`#view-${activeViewId}`);
                     const elementsToRestore = activeViewId === 'tank'
                         ? [activeViewEl]
@@ -1637,7 +1660,16 @@ function initConsultationModal() {
 // -------------------------------------------------------
 // TANK LAYOUT: horizontal shift so tank + preview sit centered side by side (sizes measured from CSS)
 // -------------------------------------------------------
+// Portrait tablets stack the preview under the layers (styles.css sets .tank-stage to a column)
+function isTankStacked() {
+    return getComputedStyle(tankStage).flexDirection === 'column';
+}
+
 function getTankLayout() {
+    if (isTankStacked()) {
+        previewPanel.style.width = '';   // CSS width
+        return { shiftX: 0, right: 'auto' };
+    }
     const stageW   = tankStage.offsetWidth;
     const tankW    = tankCenter.offsetWidth;
     const gap      = Math.round(Math.min(56, Math.max(32, stageW * 0.04)));
@@ -1683,16 +1715,19 @@ function layoutPreviewStack() {
         return sl.t * W + (sl.w * W) / aspect(c);
     }));
 
-    // Space between the top of the stage and the bottom margin of the screen
+    // Room for the preview between its top and the bottom of the screen
+    const stacked = isTankStacked();
+    const tankH = tankTargetH || tankCenter.offsetHeight;
     const stageTop = tankStage.getBoundingClientRect().top;
-    const areaH = window.innerHeight - Math.max(0, stageTop) - PREVIEW_BOTTOM_MARGIN;
+    const previewTop = Math.max(0, stageTop) + (stacked ? tankH + 28 : 0);
+    const areaH = window.innerHeight - previewTop - (stacked ? 90 : PREVIEW_BOTTOM_MARGIN);   // 90: clear the BACK button
     const labelH = stack.offsetTop;   // label block above the collage
     const avail = areaH - labelH;
 
     // Shrink the whole collage if it would run past the bottom margin of the screen
     let W = fullW;
     const h = heightFor(W);
-    if (avail > 120 && h > avail) W = Math.max(fullW * 0.6, W * (avail / h));
+    if (avail > 120 && h > avail) W = Math.max(fullW * (stacked ? 0.5 : 0.6), W * (avail / h));
 
     const stackH = Math.round(heightFor(W));
     stack.style.width = W + 'px';
@@ -1705,9 +1740,8 @@ function layoutPreviewStack() {
         card.style.zIndex = String(i + 1);
     });
 
-    // Center the panel (label + collage) vertically on the tank's (final) height, same rule for every item
-    const tankH = tankTargetH || tankCenter.offsetHeight;
-    previewPanel.style.top = Math.max(0, Math.round((tankH - labelH - stackH) / 2)) + 'px';
+    // Side by side: centre the panel on the tank's final height. Stacked: it just follows the tank.
+    previewPanel.style.top = stacked ? '' : Math.max(0, Math.round((tankH - labelH - stackH) / 2)) + 'px';
 }
 
 // Height the tank will have once only `openSubs` is expanded to `naturalH` (measured before animating)
@@ -1781,7 +1815,7 @@ function expandLayer(layerName) {
 
     // Position preview panel symmetrically
     gsap.set(previewPanel, {
-        right: Math.max(0, leftEdge),
+        right: typeof leftEdge === 'number' ? Math.max(0, leftEdge) : leftEdge,
         x: 60,
         opacity: 0,
         visibility: 'hidden'
@@ -2121,21 +2155,25 @@ function initBackgroundDynamic() {
     let width = 0;
     let height = 0;
 
-    // Resize handler (matches the 200vh layout of .bg-dynamic-canvas)
+    // The canvas covers 115vh (see .bg-dynamic-canvas). The mesh grid starts 50vh above the screen,
+    // so gridOffsetY keeps the pings on its intersections.
+    const GRID_SIZE = 48;   // matches the 48px coordinate grid in the CSS mesh background
+    let gridOffsetY = 0;
     function resize() {
         width = canvas.width = window.innerWidth;
-        height = canvas.height = Math.round(window.innerHeight * 2);
+        height = canvas.height = Math.round(canvas.offsetHeight || window.innerHeight * 1.15);
+        gridOffsetY = (GRID_SIZE - (window.innerHeight * 0.5) % GRID_SIZE) % GRID_SIZE;
     }
     resize();
     window.addEventListener('resize', resize);
 
     // 1. Ethereal Ambient Floating Dust Motes (Warm Chartreuse & Phthalo Olive)
-    const MOTE_COUNT = 45;
+    const MOTE_COUNT = 26;
     const motes = [];
     for (let i = 0; i < MOTE_COUNT; i++) {
         motes.push({
             x: Math.random() * (width || 1400),
-            y: Math.random() * (height || 1800),
+            y: Math.random() * (height || 1000),
             radius: 0.75 + Math.random() * 1.25,
             baseAlpha: 0.08 + Math.random() * 0.16, // ultra-subtle
             twinkleSpeed: 0.012 + Math.random() * 0.02,
@@ -2150,8 +2188,7 @@ function initBackgroundDynamic() {
 
     // 2. High-Tech Tactical Grid Coordinate Pips & Radar Pings
     // Aligns exactly with the 48px coordinate grid in the CSS background
-    const GRID_SIZE = 48;
-    const NODE_COUNT = 14;
+    const NODE_COUNT = 8;
     const gridNodes = [];
 
     function resetGridNode(node) {
@@ -2159,7 +2196,7 @@ function initBackgroundDynamic() {
         const rows = Math.max(2, Math.floor(height / GRID_SIZE));
         // Pick an exact grid intersection
         node.x = (Math.floor(Math.random() * (cols - 1)) + 1) * GRID_SIZE;
-        node.y = (Math.floor(Math.random() * (rows - 1)) + 1) * GRID_SIZE;
+        node.y = (Math.floor(Math.random() * (rows - 1)) + 1) * GRID_SIZE + gridOffsetY;
         node.progress = 0;
         node.duration = 240 + Math.floor(Math.random() * 260); // 4 - 8.5 seconds
         node.peakAlpha = 0.18 + Math.random() * 0.18; // soft tactical ping
@@ -2189,7 +2226,7 @@ function initBackgroundDynamic() {
         if (window.isConsultationOpen) return;
 
         // Pause drawing when user is inside the Innovation Tank (which has its own canvas)
-        if (window.currentView === 'tank') return;
+        if (currentView === 'tank') return;
 
         ctx.clearRect(0, 0, width, height);
         time += 2;   // x2 per frame: drawn at 30fps
@@ -2210,7 +2247,7 @@ function initBackgroundDynamic() {
             m.y -= m.driftSpeed * 2;
             m.x += Math.sin(time * m.swaySpeed + m.swayOffset) * m.swayAmp * 2;
 
-            // Seamless boundary wrap around 200vh height
+            // Seamless boundary wrap around the canvas height
             if (m.y < 0) {
                 m.y = height;
                 m.x = Math.random() * width;
@@ -2276,3 +2313,223 @@ function initBackgroundDynamic() {
     requestAnimationFrame(animate);
 }
 
+
+// =======================================================
+// Phone page: one scrolling page instead of view switching. navigateToView() scrolls to the section.
+// =======================================================
+const PHONE_SECTIONS = { hero: '#ph-hero', tank: '#ph-tank', about: '#ph-about', journey: '#ph-journey', movement: '#ph-movement' };
+
+function phoneScrollTo(view, isImmediate = false) {
+    const el = $(PHONE_SECTIONS[view] || '#ph-hero');
+    if (!el) return;
+    const navH = $('#navbar').offsetHeight;
+    const top = view === 'hero' ? 0 : el.getBoundingClientRect().top + window.scrollY - navH - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: isImmediate ? 'auto' : 'smooth' });
+}
+
+function initPhonePage() {
+    if (!$('#phone-page')) return;
+    initPhoneTank();
+    initPhoneCarousel();
+
+    // Buttons
+    $$('[data-ph-goto]').forEach(btn => btn.addEventListener('click', () => navigateToView(btn.dataset.phGoto)));
+    $('#ph-btn-consultation')?.addEventListener('click', () => window.openConsultationModal?.('Custom Digital Solutions'));
+
+    // Services dropdown (informational list)
+    const trigger = $('#ph-dropdown-trigger');
+    const list = $('#ph-dropdown-list');
+    trigger?.addEventListener('click', () => {
+        const open = list.hidden;
+        list.hidden = !open;
+        trigger.setAttribute('aria-expanded', String(open));
+    });
+
+    // Highlight the nav link of the section in view
+    const links = $$('.nav-link');
+    const spy = new IntersectionObserver(entries => {
+        if (!isPhone()) return;
+        entries.forEach(en => {
+            if (en.isIntersecting) links.forEach(l => l.classList.toggle('active', l.dataset.view === en.target.dataset.phView));
+        });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    $$('#phone-page [data-ph-view]').forEach(sec => spy.observe(sec));
+
+    // Hero video plays only while it is on screen
+    const heroVid = $('#ph-hero-video');
+    if (heroVid) {
+        new IntersectionObserver(([en]) => {
+            phoneHeroVisible = en.isIntersecting;
+            syncLogoVideo();
+        }).observe(heroVid);
+    }
+
+    // Connector lines follow the layout
+    window.addEventListener('resize', updatePhoneLines);
+    window.addEventListener('load', updatePhoneLines);
+    if (document.fonts) document.fonts.ready.then(updatePhoneLines);
+    phoneQuery.addEventListener('change', () => {
+        syncLogoVideo();
+        updatePhoneLines();
+    });
+    updatePhoneLines();
+}
+
+// Tank accordion, built from the desktop tank markup
+const PH_ROOF = '<svg class="ph-roof" viewBox="0 0 520 68" preserveAspectRatio="none" aria-hidden="true"><polygon points="45,3 475,3 518,65 2,65"/></svg>';
+const PH_CARET = '<svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" aria-hidden="true"><polygon points="0,0 12,0 6,8"/></svg>';
+const PH_ARROW = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 9H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 5L14 9L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+// Each tray overlaps the one before it, so earlier trays get the higher z-index
+function phRestack(container, base) {
+    [...container.children].forEach((el, i) => { el.style.zIndex = String(base - i); });
+}
+
+function initPhoneTank() {
+    const stack = $('#ph-tank-stack');
+    if (!stack) return;
+
+    $$('#tank-center .tank-layer').forEach(layer => {
+        const tray = document.createElement('div');
+        tray.className = 'ph-tray ph-layer';
+        const subsId = 'ph-sub-' + layer.dataset.layer;
+        tray.innerHTML = PH_ROOF +
+            `<button type="button" class="ph-bar" aria-expanded="false" aria-controls="${subsId}"><span></span>${PH_CARET}</button>` +
+            `<div class="ph-sublayers" id="${subsId}"></div>`;
+        tray.querySelector('.ph-bar span').textContent = layer.querySelector('.toggle-label')?.textContent || '';
+        const subs = tray.querySelector('.ph-sublayers');
+
+        layer.querySelectorAll('.sublayer-item').forEach(src => {
+            const item = document.createElement('div');
+            item.className = 'ph-tray ph-item';
+            item.dataset.label = src.dataset.label || '';
+            item.dataset.imgs = src.dataset.imgs || src.dataset.img || '';
+            item.innerHTML = PH_ROOF + `<button type="button" class="ph-bar"><span></span>${PH_ARROW}</button>`;
+            item.querySelector('.ph-bar span').textContent = src.querySelector('span')?.textContent || '';
+            item.querySelector('.ph-bar').addEventListener('click', () => phActivateItem(item));
+            subs.appendChild(item);
+        });
+        phRestack(subs, 50);
+
+        const bar = tray.querySelector(':scope > .ph-bar');
+        bar.style.zIndex = '60';
+        bar.addEventListener('click', () => {
+            const opening = !tray.classList.contains('is-open');
+            $$('#ph-tank-stack .ph-layer.is-open').forEach(t => {
+                t.classList.remove('is-open');
+                t.querySelector(':scope > .ph-bar').setAttribute('aria-expanded', 'false');
+            });
+            if (opening) {
+                tray.classList.add('is-open');
+                bar.setAttribute('aria-expanded', 'true');
+                const first = subs.querySelector('.ph-item');
+                if (first) phActivateItem(first);
+            }
+        });
+        stack.appendChild(tray);
+    });
+    phRestack(stack, 100);
+}
+
+// Select an item: highlight it and open the preview (label + image collage) right under it
+function phActivateItem(item) {
+    const subs = item.parentElement;
+    subs.querySelectorAll('.ph-item').forEach(i => i.classList.toggle('is-active', i === item));
+    let preview = subs.querySelector('.ph-preview');
+    if (!preview) {
+        preview = document.createElement('div');
+        preview.className = 'ph-preview';
+        preview.innerHTML = '<p class="ph-preview-label"></p><div class="ph-collage" role="group" aria-label="Preview images"></div>';
+    }
+    item.after(preview);
+    phRestack(subs, 50);
+
+    const label = item.dataset.label;
+    const srcs = item.dataset.imgs.split('|').map(s => s.trim()).filter(Boolean).slice(0, 4);
+    preview.querySelector('.ph-preview-label').textContent = label;
+    const collage = preview.querySelector('.ph-collage');
+    collage.replaceChildren();
+    srcs.forEach((src, i) => {
+        const card = document.createElement('figure');
+        card.className = 'preview-card';
+        card.innerHTML = '<span class="corner corner-tl"></span><span class="corner corner-tr"></span>' +
+                         '<span class="corner corner-bl"></span><span class="corner corner-br"></span>';
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = label + (srcs.length > 1 ? ' (image ' + (i + 1) + ' of ' + srcs.length + ')' : '');
+        img.addEventListener('load', () => phLayoutCollage(collage));
+        card.appendChild(img);
+        collage.appendChild(card);
+    });
+    phLayoutCollage(collage);
+}
+
+// Same card layout as the desktop preview
+function phLayoutCollage(collage) {
+    const cards = [...collage.children];
+    if (!cards.length) return;
+    const slots = PREVIEW_STACK_LAYOUTS[Math.min(cards.length, 4)];
+    const W = collage.clientWidth;
+    let H = 0;
+    cards.forEach((card, i) => {
+        const sl = slots[Math.min(i, slots.length - 1)];
+        const img = card.querySelector('img');
+        const aspect = (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 16 / 10;
+        card.style.left = Math.round(sl.l * W) + 'px';
+        card.style.top = Math.round(sl.t * W) + 'px';
+        card.style.width = Math.round(sl.w * W) + 'px';
+        card.style.zIndex = String(i + 1);
+        H = Math.max(H, sl.t * W + (sl.w * W) / aspect);
+    });
+    collage.style.height = Math.round(H) + 'px';
+}
+
+// Journey photos, added twice so the CSS drift loops
+function initPhoneCarousel() {
+    const track = $('#ph-carousel-track');
+    if (!track) return;
+    const photos = $$('#journey-carousel-track .gallery-photo-card').filter(c => !c.hasAttribute('aria-hidden'));
+    [0, 1].forEach(pass => photos.forEach(photo => {
+        const copy = photo.cloneNode(true);
+        if (pass) {
+            copy.setAttribute('aria-hidden', 'true');
+            copy.querySelectorAll('img').forEach(img => { img.alt = ''; });
+        }
+        track.appendChild(copy);
+    }));
+}
+
+// Connector lines
+function phDrawLines(svgSel, segmentsFor) {
+    const svg = $(svgSel);
+    if (!svg) return;
+    const box = svg.getBoundingClientRect();
+    if (!box.width) return;
+    const r = sel => $(sel).getBoundingClientRect();
+    svg.innerHTML = segmentsFor(r).map(([x1, y1, x2, y2]) =>
+        `<line x1="${Math.round(x1 - box.left)}" y1="${Math.round(y1 - box.top)}" x2="${Math.round(x2 - box.left)}" y2="${Math.round(y2 - box.top)}"/>`
+    ).join('');
+}
+
+function updatePhoneLines() {
+    if (!isPhone()) return;
+    phDrawLines('#ph-about-lines', r => {
+        const H = r('#ph-box-head'), F = r('#ph-runner'), C = r('#ph-about-card');
+        const L = r('#ph-badge-limitless'), G = r('#ph-badge-growth'), Z = r('#ph-badge-zeal');
+        return [
+            [H.left, H.top, L.left, L.top],                                        // ABOUT US box -> Limitless
+            [L.right, L.top + L.height * 0.35, G.left + G.width * 0.3, G.top],    // Limitless -> Growth
+            [F.left + F.width * 0.7, F.bottom, Z.left + Z.width * 0.1, Z.top],    // runner -> Zeal
+            [G.left, G.bottom, Z.left, Z.bottom],                                  // Growth -> Zeal
+            [Z.right, Z.bottom, C.left + C.width * 0.62, C.top],                   // Zeal -> WHO WE ARE card
+        ];
+    });
+    phDrawLines('#ph-journey-lines', r => {
+        const B = r('#ph-box-body'), S = r('#ph-story-card');
+        return [[B.left, B.bottom, S.left, S.top + S.height * 0.24]];              // OUR JOURNEY box -> story card
+    });
+    phDrawLines('#ph-movement-lines', r => {
+        const T = r('#ph-box-tail'), S = r('#ph-services');
+        return [[T.left, T.bottom, S.left + S.width * 0.36, S.top]];                // OUR MOVEMENT box -> services
+    });
+}
